@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>서비스 생산관리 기말 필기 — 중복 ZERO · 난이도 상/중/하 맞춤형 퀘스트</title>
+<style>
+  :root {
+    --bg: #f7f9fc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #58cc02;
+    --green-dark: #46a302;
+    --blue: #1cb0f6;
+    --blue-dark: #1899d6;
+    --red: #ff4b4b;
+    --red-dark: #ea2b2b;
+    --gold: #ffc800;
+    --purple: #ce82ff;
+    --purple-dark: #a560e8;
+    --pastel-sky: #b2cefe;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: #fff; border-bottom: 2px solid var(--border);
+    padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; color: #0f172a; }
+  .brand-badge { background: var(--pastel-sky); color: #0f172a; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+  .stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .stat-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #f1f5f9; border: 2px solid var(--border); border-radius: 999px;
+    padding: 4px 11px; font-weight: 700; font-size: 0.86rem;
+  }
+  .btn-heart-charge {
+    background: #fff0f0; color: var(--red-dark); border: 2px solid #ffc9c9;
+    border-radius: 999px; padding: 2px 8px; font-weight: 800; font-size: 0.76rem; cursor: pointer;
+  }
+  .btn-heart-charge:hover { background: #ffe3e3; }
+  .btn-outline {
+    background: #fff; color: var(--text); border: 2px solid var(--border);
+    border-radius: 12px; padding: 6px 12px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+  }
+  .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-memo {
+    background: #fef3c7; color: #92400e; border: 2px solid #fcd34d;
+    border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+  }
+  .btn-memo:hover { background: #fde68a; }
+
+  .container { max-width: 880px; margin: 0 auto; padding: 20px 16px 64px; }
+
+  .filter-bar {
+    background: #fff; border: 2px solid var(--border); border-radius: 16px;
+    padding: 14px 16px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: space-between; }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    border: 2px solid var(--border); background: #fff; color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.83rem; cursor: pointer;
+  }
+  .chip.active { background: #e0f2fe; border-color: var(--blue); color: #0369a1; }
+  .chip-diff-easy.active { background: #dcfce7; border-color: #22c55e; color: #166534; }
+  .chip-diff-mid.active { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+  .chip-diff-hard.active { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+  .dungeon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .dungeon-card {
+    background: #fff; border: 2px solid var(--border); border-bottom-width: 5px;
+    border-radius: 18px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.1s;
+  }
+  .dungeon-card:hover { transform: translateY(-2px); }
+  .dungeon-week { font-size: 0.76rem; font-weight: 800; color: var(--blue-dark); letter-spacing: 0.02em; }
+  .dungeon-title { font-size: 1.05rem; font-weight: 800; margin: 5px 0 8px; }
+  .dungeon-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
+  .dungeon-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; font-weight: 700; }
+
+  .btn-primary {
+    width: 100%; background: var(--green); color: #fff; border: none; border-bottom: 4px solid var(--green-dark);
+    border-radius: 14px; padding: 11px 16px; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+  }
+  .btn-primary:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .btn-blue {
+    background: var(--blue); color: #fff; border: none; border-bottom: 4px solid var(--blue-dark);
+    border-radius: 14px; padding: 11px 18px; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+  }
+  .btn-purple {
+    background: var(--purple); color: #fff; border: none; border-bottom: 4px solid var(--purple-dark);
+    border-radius: 14px; padding: 8px 13px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+  }
+
+  /* Difficulty & Importance Badges */
+  .badge-diff { padding: 3px 9px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
+  .diff-easy { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .diff-mid { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+  .diff-hard { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  .card-stage {
+    background: #fff; border: 2px solid var(--border); border-bottom-width: 5px;
+    border-radius: 22px; padding: 24px; max-width: 720px; margin: 12px auto;
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .source-tag { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; }
+  .imp-tag { padding: 4px 9px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
+  .imp-top { background: #fef08a; color: #854d0e; }
+  .imp-high { background: #e0e7ff; color: #3730a3; }
+  .imp-norm { background: #f1f5f9; color: #475569; }
+  .concept-title { font-size: 1.24rem; font-weight: 800; margin: 0 0 12px; color: #0f172a; }
+  .concept-body { font-size: 0.97rem; line-height: 1.72; color: #334155; background: #f8fafc; padding: 16px; border-radius: 14px; border: 1px solid var(--border); }
+  .hl { background: #fef08a; padding: 1px 4px; border-radius: 4px; font-weight: 800; color: #1e293b; }
+  .ul { text-decoration: underline; text-decoration-color: #3b82f6; text-decoration-thickness: 2.5px; font-weight: 700; }
+  .tip-box { margin-top: 12px; padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; font-size: 0.88rem; color: #166534; font-weight: 700; }
+  .card-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 20px; }
+
+  .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .progress-bar { flex: 1; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.25s; }
+  .q-card {
+    background: #fff; border: 2px solid var(--border); border-bottom-width: 5px;
+    border-radius: 22px; padding: 24px;
+  }
+  .q-meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+  .q-type-badge { display: inline-block; font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 8px; background: #f1f5f9; color: #475569; }
+  .q-prompt { font-size: 1.11rem; font-weight: 800; line-height: 1.55; margin-bottom: 18px; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    text-align: left; background: #fff; border: 2px solid var(--border); border-bottom-width: 4px;
+    border-radius: 14px; padding: 13px 16px; font-size: 0.95rem; font-weight: 700; cursor: pointer; color: var(--text);
+  }
+  .opt-btn:hover { background: #f8fafc; }
+  .opt-btn.selected { border-color: var(--blue); background: #e0f2fe; color: #0369a1; }
+  .opt-btn.correct { border-color: var(--green-dark); background: #dcfce7; color: #166534; }
+  .opt-btn.wrong { border-color: var(--red-dark); background: #fee2e2; color: #991b1b; }
+
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col { display: flex; flex-direction: column; gap: 9px; }
+  .match-btn {
+    background: #fff; border: 2px solid var(--border); border-bottom-width: 4px;
+    border-radius: 14px; padding: 12px 14px; font-size: 0.91rem; font-weight: 700;
+    cursor: pointer; text-align: center; min-height: 54px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .match-btn:hover:not(:disabled) { background: #f8fafc; }
+  .match-btn.active { border-color: var(--blue); background: #e0f2fe; color: #0369a1; }
+  .match-btn.matched { border-color: #86efac; background: #dcfce7; color: #166534; opacity: 0.72; cursor: default; }
+  .match-btn.shake { border-color: var(--red); background: #fee2e2; color: #991b1b; }
+
+  .short-input, .desc-input {
+    width: 100%; border: 2px solid var(--border); border-radius: 14px; padding: 13px 15px;
+    font-size: 1rem; font-weight: 700; outline: none; background: #f8fafc;
+  }
+  .short-input:focus, .desc-input:focus { border-color: var(--blue); background: #fff; }
+  .desc-input { min-height: 105px; resize: vertical; line-height: 1.5; font-weight: 500; }
+
+  .hint-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .hint-text { font-size: 0.88rem; font-weight: 800; color: #b45309; background: #fef3c7; padding: 5px 11px; border-radius: 8px; }
+
+  .feedback-box { margin-top: 18px; border-radius: 16px; padding: 16px 18px; display: none; }
+  .feedback-box.ok { display: block; background: #dcfce7; border: 2px solid #86efac; color: #14532d; }
+  .feedback-box.no { display: block; background: #fee2e2; border: 2px solid #fca5a5; color: #7f1d1d; }
+  .fb-title { font-weight: 900; font-size: 1.05rem; margin-bottom: 6px; }
+  .fb-detail { font-size: 0.92rem; line-height: 1.55; }
+  .rubric-box { margin-top: 10px; background: rgba(255,255,255,0.85); padding: 10px 12px; border-radius: 10px; font-size: 0.87rem; }
+
+  .memo-drawer {
+    margin-top: 16px; background: #fffbeb; border: 2px solid #fde68a;
+    border-radius: 16px; padding: 14px 16px;
+  }
+  .memo-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-weight: 800; font-size: 0.9rem; color: #92400e;
+  }
+  .memo-textarea {
+    width: 100%; min-height: 76px; border: 2px solid #fcd34d; border-radius: 12px;
+    padding: 10px 12px; font-size: 0.92rem; line-height: 1.5; background: #fff;
+    resize: vertical; outline: none; color: #1e293b;
+  }
+  .memo-textarea:focus { border-color: #f59e0b; }
+  .memo-actions {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .memo-status { font-size: 0.78rem; color: #b45309; font-weight: 700; }
+
+  .floating-memo-modal {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .floating-memo-box {
+    background: #fffbeb; border: 2px solid #fcd34d; border-bottom-width: 5px;
+    border-radius: 20px; padding: 20px; width: 100%; max-width: 560px;
+  }
+
+  .note-item { background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span>🦉 서비스 생산관리 필기 정복</span>
+    <span class="brand-badge">중복 ZERO · 난이도 상/중/하 구분</span>
+  </div>
+  <div class="stats">
+    <div class="stat-pill">⭐ Lv.<span id="ui-level">1</span> (<span id="ui-xp">0</span> XP)</div>
+    <div class="stat-pill">
+      ❤️ <span id="ui-hearts">5</span>/5
+      <button class="btn-heart-charge" onclick="chargeHearts()" title="문제 도중에도 언제든 하트 충전">+ 충전</button>
+    </div>
+    <button class="btn-memo" onclick="openGlobalMemoModal()">📝 전체 메모장</button>
+    <button class="btn-outline" onclick="toggleNotebook()">📕 오답·메모 (<span id="ui-wrong-count">0</span>)</button>
+    <button class="btn-outline" onclick="downloadSelfHTML()">💾 HTML 저장</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- HOME VIEW -->
+  <div id="view-home">
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div class="filter-group">
+          <span style="font-weight:800; font-size:0.86rem; margin-right:4px;">🎚️ 난이도 선택:</span>
+          <button class="chip active" data-diff="all" onclick="setDiffFilter('all', this)">전체 난이도 (<span id="cnt-diff-all">0</span>)</button>
+          <button class="chip chip-diff-easy" data-diff="easy" onclick="setDiffFilter('easy', this)">🟢 하 · 기초용어 (<span id="cnt-diff-easy">0</span>)</button>
+          <button class="chip chip-diff-mid" data-diff="mid" onclick="setDiffFilter('mid', this)">🟡 중 · 그림/사례 (<span id="cnt-diff-mid">0</span>)</button>
+          <button class="chip chip-diff-hard" data-diff="hard" onclick="setDiffFilter('hard', this)">🔴 상 · 서술/응용 (<span id="cnt-diff-hard">0</span>)</button>
+        </div>
+        <div class="filter-group">
+          <span style="font-weight:800; font-size:0.84rem; color:#6b21a8;">🎲 랜덤 모의고사:</span>
+          <button class="btn-purple" onclick="startMockExam(15)">15문항</button>
+          <button class="btn-purple" onclick="startMockExam(30)">30문항</button>
+          <button class="btn-purple" style="background:#7e22ce;" onclick="startMockExam(999)">🔥 필터 전체 (<span id="cnt-mock-all">0</span>문항)</button>
+        </div>
+      </div>
+
+      <div class="filter-row" style="border-top:1px dashed var(--border); padding-top:8px;">
+        <div class="filter-group">
+          <span style="font-weight:800; font-size:0.86rem; margin-right:4px;">🎯 중요도 필터:</span>
+          <button class="chip active" data-imp="all" onclick="setImpFilter('all', this)">전체 중요도</button>
+          <button class="chip" data-imp="top" onclick="setImpFilter('top', this)">🟨 굵은제목·핵심</button>
+          <button class="chip" data-imp="high" onclick="setImpFilter('high', this)">🟦 그림·사례해석</button>
+          <button class="chip" data-imp="norm" onclick="setImpFilter('norm', this)">⬜ 일반 본문</button>
+        </div>
+        <span style="font-size:0.8rem; color:var(--muted); font-weight:700;">※ 모든 문항은 100% 서로 다른 내용으로 중복 없이 구성됨</span>
+      </div>
+    </div>
+
+    <div class="dungeon-grid" id="dungeon-list"></div>
+  </div>
+
+  <!-- CONCEPT CARDS VIEW (레슨당 5장) -->
+  <div id="view-cards" class="hidden">
+    <div class="card-stage">
+      <div class="card-header">
+        <span class="source-tag" id="card-source">출처</span>
+        <span id="card-counter" style="font-weight:800; color:var(--muted); font-size:0.88rem;">1 / 5</span>
+      </div>
+      <div id="card-imp-wrap" style="margin-bottom:8px;"></div>
+      <h2 class="concept-title" id="card-title">개념 제목</h2>
+      <div class="concept-body" id="card-body">개념 설명</div>
+      <div class="tip-box" id="card-tip">💡 암기 팁</div>
+      <div class="card-nav">
+        <button class="btn-outline" id="btn-card-prev" onclick="prevCard()">← 이전 카드</button>
+        <button class="btn-outline" id="btn-card-skip" onclick="startQuizFromCards()">건너뛰기 ⏭️</button>
+        <button class="btn-blue" id="btn-card-next" onclick="nextCard()">다음 카드 →</button>
+        <button class="btn-primary hidden" id="btn-card-start" style="width:auto;" onclick="startQuizFromCards()">문제 풀기 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ VIEW -->
+  <div id="view-quiz" class="hidden">
+    <div class="progress-wrap">
+      <button class="btn-outline" onclick="goHome()">✕ 나가기</button>
+      <div class="progress-bar"><div class="progress-fill" id="quiz-progress"></div></div>
+      <span id="quiz-counter" style="font-weight:800; font-size:0.86rem; color:var(--muted);">1 / 12</span>
+    </div>
+
+    <div class="q-card">
+      <div class="q-meta-row">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="q-type-badge" id="q-type-label">1. 4지선다</span>
+          <span id="q-diff-badge" class="badge-diff diff-easy">🟢 난이도 하</span>
+        </div>
+        <span class="source-tag" id="q-source-label">출처</span>
+      </div>
+      <div class="q-prompt" id="q-prompt">문제 내용</div>
+
+      <!-- 1. 4지선다 -->
+      <div id="q-area-mc" class="options-list hidden"></div>
+
+      <!-- 2. 짝 맞추기 -->
+      <div id="q-area-match" class="hidden">
+        <div style="font-size:0.84rem; color:var(--muted); font-weight:700; margin-bottom:10px;">왼쪽 항목과 오른쪽 설명을 차례대로 눌러 짝을 맞춰주세요!</div>
+        <div class="match-grid">
+          <div class="match-col" id="match-left"></div>
+          <div class="match-col" id="match-right"></div>
+        </div>
+      </div>
+
+      <!-- 3. 서술형 -->
+      <div id="q-area-desc" class="hidden">
+        <textarea id="input-desc" class="desc-input" placeholder="부담 갖지 말고 핵심 단어만 포함해서 편하게 적어보세요! (표현이 달라도 핵심 개념이 있으면 정답으로 인정됩니다)"></textarea>
+        <div class="hint-row">
+          <button class="btn-outline" type="button" onclick="showDescHint()">💡 포함할 핵심 단어 힌트</button>
+          <span id="desc-hint-box" class="hint-text hidden"></span>
+        </div>
+      </div>
+
+      <!-- 4. 단답형 -->
+      <div id="q-area-short" class="hidden">
+        <input type="text" id="input-short" class="short-input" placeholder="정답을 입력하고 Enter를 누르세요 (띄어쓰기 상관없음)" onkeydown="if(event.key==='Enter') handlePrimaryAction()" />
+        <div class="hint-row">
+          <button class="btn-outline" type="button" onclick="showShortHint()">💡 초성·글자수 힌트</button>
+          <span id="short-hint-box" class="hint-text hidden"></span>
+        </div>
+      </div>
+
+      <!-- 채점 결과 피드백 -->
+      <div id="feedback-box" class="feedback-box">
+        <div class="fb-title" id="fb-title">정답입니다!</div>
+        <div class="fb-detail" id="fb-detail"></div>
+        <div class="rubric-box hidden" id="fb-rubric"></div>
+      </div>
+
+      <!-- 하단 액션 버튼 (정답 확인 + 학습 메모 열기/닫기) -->
+      <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-primary" style="flex:1; min-width:180px;" id="btn-submit" onclick="handlePrimaryAction()">정답 확인</button>
+        <button class="btn-memo" type="button" id="btn-toggle-memo" onclick="toggleQuizMemo()">📝 학습 메모 열기</button>
+      </div>
+
+      <!-- 학습 메모 입력창 -->
+      <div id="quiz-memo-drawer" class="memo-drawer hidden">
+        <div class="memo-header">
+          <span>📝 학습 메모 (현재 문제 전용 · 브라우저 자동 저장)</span>
+          <button class="btn-outline" style="padding:2px 8px; font-size:0.76rem;" onclick="toggleQuizMemo()">닫기 ▲</button>
+        </div>
+        <textarea id="quiz-q-memo-input" class="memo-textarea" placeholder="문제를 풀거나 오답 해설을 보면서 나만의 암기 팁을 적어두세요..." oninput="saveCurrentQuestionMemo()"></textarea>
+        <div class="memo-actions">
+          <span class="memo-status" id="quiz-q-memo-status">입력 즉시 브라우저에 자동 저장됩니다</span>
+          <button class="btn-outline" style="padding:4px 9px; font-size:0.78rem;" onclick="openGlobalMemoModal()">전체 자유 메모장 보기 ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTEBOOK VIEW -->
+  <div id="view-notebook" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+      <h2 style="margin:0;">📕 오답노트 & 학습 메모 보관함</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-blue" onclick="startWrongReviewDungeon()">🔁 오답만 집중 복습</button>
+        <button class="btn-outline" onclick="clearWrongNotes()">오답 비우기</button>
+        <button class="btn-outline" onclick="toggleNotebook()">돌아가기</button>
+      </div>
+    </div>
+    <div id="notebook-list"></div>
+  </div>
+</div>
+
+<!-- 전체 자유 메모장 모달 -->
+<div id="global-memo-modal" class="floating-memo-modal hidden" onclick="if(event.target===this) closeGlobalMemoModal()">
+  <div class="floating-memo-box">
+    <div class="memo-header" style="font-size:1.05rem;">
+      <span>📒 전체 자유 암기 메모장</span>
+      <button class="btn-outline" onclick="closeGlobalMemoModal()">✕ 닫기</button>
+    </div>
+    <p style="margin:0 0 10px; font-size:0.83rem; color:#78350f;">헷갈리는 개념, 앞글자 암기법, 계산 숫자를 자유롭게 적어두세요. 브라우저에 자동 저장됩니다.</p>
+    <textarea id="global-memo-textarea" class="memo-textarea" style="min-height:220px;" placeholder="여기에 자유롭게 메모를 작성하세요..." oninput="saveGlobalMemo()"></textarea>
+    <div class="memo-actions">
+      <span class="memo-status" id="global-memo-status">자동 저장됨</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-outline" onclick="copyGlobalMemo()">📋 복사하기</button>
+        <button class="btn-memo" onclick="closeGlobalMemoModal()">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 1. '서비스 생산관리 기말고사 필기.hwp' 100% 기반 개념 카드 (던전당 5장 × 6 = 30장)
+// ==========================================
+const LESSON_CARDS = {
+  w5: [
+    {
+      source: "필기.hwp · 5주차 [1번]",
+      imp: "top",
+      title: "1. 전략적 서비스 비전의 4가지 요소",
+      body: "전략의 핵심은 경쟁자와 어떤 활동을 다르게 수행할 것인가를 선택하는 것이다.<br>① <span class='hl'>목표 세분시장의 선정</span> (누구를 대상으로)<br>② <span class='hl'>전략적 서비스 컨셉의 개발</span> (어떤 서비스를)<br>③ <span class='hl'>운영 전략의 수립</span> (어떻게 생산하여)<br>④ <span class='hl'>서비스 전달 시스템</span> (어떻게 전달할 것인가)",
+      tip: "앞글자 암기: 목(누구) → 서(어떤) → 운(어떻게 생산) → 전(어떻게 전달)"
+    },
+    {
+      source: "필기.hwp · 5주차 [1번]",
+      imp: "high",
+      title: "삼시세끼 사례 ① 목표 세분시장 & 전략적 서비스 컨셉",
+      body: "• <span class='hl'>목표 세분시장의 선정 (누구를 대상으로)</span>:<br>  - 15세 이상의 전 연령대의 남녀, 도시를 벗어나 전원생활을 하고 싶은 모든 연령층<br>  - 건강을 생각하며 웰빙 라이프를 추구하는 사람들, 가족 간의 정을 그리워하는 모든 이들<br>• <span class='hl'>전략적 서비스 컨셉의 개발 (어떤 서비스를)</span>:<br>  - 전원 생활의 여유로움, 웰빙 라이프 / 자급자족, 함께 만들어 먹는 즐거운 식사의 감정 / 프로그램의 독창성",
+      tip: "타깃(누구) = '15세 이상 전원생활·웰빙·가족의 정', 컨셉(무엇) = '자급자족·즐거운 식사의 감정·독창성'"
+    },
+    {
+      source: "필기.hwp · 5주차 [1번]",
+      imp: "high",
+      title: "삼시세끼 사례 ② 운영 전략 & 서비스 전달 시스템",
+      body: "• <span class='hl'>운영 전략의 수립 (어떻게 생산하여)</span>:<br>  - 친근한 전원을 배경, 정서적 휴식의 제공, 건강한 먹거리<br>  - 남자들의 요리 : 의외의 출연진 (다양한 성별, 연령대의 게스트) / 동물 출연진, 기존 예능과 차별화된 포맷<br>• <span class='hl'>서비스 전달 시스템 (어떻게 전달할 것인가)</span>:<br>  - 케이블 TV (tvN) / 방영시간의 전략적 선택 (금요일 밤 9시 45분~11시 25분) / 인터넷 매체의 활용 (미공개 컷, 요리레시피 = 시청자들과 소통)",
+      tip: "만드는 방법(운영) = '남자 요리·동물·게스트', 내보내는 통로(전달) = 'tvN 금요일 밤·인터넷 레시피'"
+    },
+    {
+      source: "필기.hwp · 5주차 [1번]",
+      imp: "norm",
+      title: "기업의 경영자원과 핵심역량 조건",
+      body: "기업이 보유한 <span class='ul'>경영자원과 핵심역량</span>이 다른 경쟁기업들이 갖지 않은 <span class='hl'>독특한 것</span>이어야 하며, 경영자원과 핵심역량이 산업에 요구하는 <span class='hl'>핵심 성공요인</span>과 부합되어야 한다.",
+      tip: "핵심 키워드 2개: '독특한 것' + '핵심 성공요인과 부합'"
+    },
+    {
+      source: "필기.hwp · 5주차 [1번] 한눈에 복습",
+      imp: "top",
+      title: "5주차 4요소 × 삼시세끼 매칭 총정리",
+      body: "1️⃣ <b>목표시장</b>: 15세 이상 전원생활·웰빙·가족 정 그리워하는 층<br>2️⃣ <b>서비스 컨셉</b>: 전원 여유·자급자족·함께 먹는 즐거운 식사·독창성<br>3️⃣ <b>운영전략</b>: 전원 배경 휴식·건강한 먹거리·남자 요리·게스트·동물<br>4️⃣ <b>전달시스템</b>: tvN · 금요일 밤 9시 45분~11시 25분 · 인터넷(미공개 컷·레시피)",
+      tip: "이 카드 4줄만 외우면 5주차 서술형은 무조건 만점입니다!"
+    }
+  ],
+  w7: [
+    {
+      source: "필기.hwp · 7주차 [2번]",
+      imp: "top",
+      title: "2. 3가지 본원적 경쟁전략의 특징 (원가주도 · 차별화 · 집중화)",
+      body: "• <span class='hl'>원가주도 전략</span>: ① 저가격 고객을 찾는다 ② 고객 서비스를 표준화 한다 ③ 서비스 전달에서 개인적 요소를 줄인다 ④ 네트워크 비용을 감소시킨다 ⑤ 오프라인 서비스 운영을 활용한다<br>• <span class='hl'>차별화 전략</span>: ① 무형적 요소를 유형화 한다 ② 표준제품을 고객화 한다 ③ 인식된 위험을 감소시킨다 ④ 서비스 종업원의 훈련에 관심을 기울인다 ⑤ 품질을 통제한다<br>• <span class='hl'>집중화 전략</span>: 특정 시장세분화에 의한 원가주도 또는 차별화 전략을 응용한다",
+      tip: "원가주도 = '표준화·개인요소 축소·네트워크 비용 감소' / 차별화 = '유형화·고객화·위험감소·직원훈련·품질통제'"
+    },
+    {
+      source: "필기.hwp · 7주차 [3번]",
+      imp: "top",
+      title: "3. 포터의 5가지 경쟁요인(5 Forces) 모델 & 진입장벽 4종",
+      body: "목적: <span class='hl'>이익을 낼 수 있는 시장인지 아닌지를 판단</span>하기 위한 분석법<br>• <span class='ul'>5가지 요인</span>: ① 잠재적 신규 진입자(진입장벽·브랜드 자산·자본) ② 고객의 교섭력(가격 탄력성·고객 규모·정보 비대칭성) ③ 대체제의 위협(대체제 구매 경향·전환 비용·제품의 대체) ④ 공급자의 교섭력(대체 투입물·전방 통합 위협·투입물 독특성) ⑤ 산업 내 경쟁자(경쟁자 수·산업 성장률·산업 규모)<br>• <span class='hl'>진입장벽 4종</span>: ① 규모의 경제 장벽 ② 제품의 차별화 장벽 ③ 자본 장벽 ④ 정부 정책의 장벽",
+      tip: "진입장벽 4가지 앞글자: 규(모) · 제(품차별화) · 자(본) · 정(부정책)"
+    },
+    {
+      source: "필기.hwp · 7주차 [4번]",
+      imp: "top",
+      title: "4. 5 Forces 분석 결과에 따른 방어(Defense) vs 공격(Offense)",
+      body: "• <span class='hl'>방어 액션의 예</span>: ① 신규 진입이 어려운 환경 조성 ② 대체재가 존재하기 힘든 독창적인 제품을 추구 ③ 공급자와 특별한 관계 구축 ④ 구매자의 마음이 쉽게 변하지 않도록 만듦 ⑤ 기존 경쟁기업에 대한 우위성 유지<br>• <span class='hl'>공격 액션의 예</span>: ① 신규 진입이 용이한 환경 조성 ② 대체재인 자사 제품으로 기존 제품을 대체 ③ 공급자와 경쟁업체와의 관계를 무너뜨림 ④ 구매자를 자사의 새로운 상품으로 끌어들임 ⑤ 기존 경쟁기업이 가진 우위성을 깨트림",
+      tip: "방어 = '어렵게·독창적·관계구축·유지' / 공격 = '용이하게·대체·무너뜨림·끌어들임·깨트림'"
+    },
+    {
+      source: "필기.hwp · 7주차 [5번]",
+      imp: "top",
+      title: "5. SWOT 분석의 특징, 중요한 이유, 주의점 3가지",
+      body: "• <span class='ul'>특징·목적</span>: 개별 기업 수준 분석도구. <b>S</b>(강점)·<b>W</b>(약점)·<b>O</b>(기회)·<b>T</b>(위협) 식별 → 경쟁우위 밝히고 전망 분석, 문제 대비, 상황 계획 수립<br>• <span class='hl'>중요한 이유 3가지</span>: (1) 개선할 점을 파악 (2) 기회를 식별 (3) 위험이 있는 영역을 파악<br>• <span class='hl'>주의점 3가지</span>: ① 목적·목표는 반드시 정해두기 ② <span class='ul'>기회와 강점을 혼동하지 않기</span>(기회는 외부 요인, 강점은 자사의 주체적 특성) ③ 만능 분석 방법이 아니라는 것을 이해해두기",
+      tip: "주의점 3가지: ① 목적 명확화 ② 기회(외부)와 강점(내부) 혼동 금지 ③ 만능 분석법 아님"
+    },
+    {
+      source: "필기.hwp · 7주차 [6번]",
+      imp: "top",
+      title: "6. 정보기술(IT)의 긍정적 측면(2×2 + 가상가치사슬) vs 부정적 측면",
+      body: "• <span class='ul'>긍정적 측면 (2×2)</span>: [외부-온라인] <span class='hl'>진입장벽 설정</span>(예약제도·수시이용자클럽·전환비용) / [내부-온라인] <span class='hl'>수익창출</span>(수율관리·POS·전문가시스템) / [외부-오프라인] <span class='hl'>데이터베이스 자산</span>(정보판매·서비스개발·마이크로마케팅) / [내부-오프라인] <span class='hl'>생산성 향상</span>(재고파악·DEA)<br>• <span class='ul'>가상가치사슬</span>: 생산·유통·소매·고객 → 신프로세스·신지식·신제품·신관계 창출<br>• <span class='hl'>부정적 측면 4가지</span>: ① <span class='hl'>공정성</span>(수율관리 항공권 가격 매시간 변동) ② <span class='hl'>사생활 침해</span>(구매기록 공유) ③ <span class='hl'>자료 보안성</span>(정보 유출·판매 물품 전락) ④ <span class='hl'>정보 신뢰성</span>(획득 정보 정확성)",
+      tip: "IT 부정적 4가지 앞글자: 공(정성) · 사(생활 침해) · 자(료 보안성) · 정(보 신뢰성)"
+    }
+  ],
+  w8: [
+    {
+      source: "필기.hwp · 8주차 [7번]",
+      imp: "top",
+      title: "7. 서비스 품질 갭 모형 (GAP 1 ~ GAP 3)",
+      body: "• <span class='hl'>GAP 1 : 시장조사</span> (고객의 기대 → 고객의 기대에 대한 경영자의 인식)<br>  - 이유: <span class='ul'>경영자의 이해 부족</span> / 해결방안: 고객 이해하기<br>• <span class='hl'>GAP 2 : 디자인</span> (고객의 기대에 대한 경영자의 인식 → 서비스 표준)<br>  - 이유: <span class='ul'>경영자의 능력 부족</span> / 해결방안: 서비스 디자인<br>• <span class='hl'>GAP 3 : 부합성</span> (서비스 표준 → 서비스 전달)<br>  - 이유: <span class='ul'>팀워크 결여, 직원역량부족, 직원들의 동기부여 부족</span> / 해결방안: 부합성",
+      tip: "GAP 1 시장조사(이해 부족) → GAP 2 디자인(능력 부족) → GAP 3 부합성(팀워크·역량·동기 부족)"
+    },
+    {
+      source: "필기.hwp · 8주차 [7번]",
+      imp: "top",
+      title: "7. 서비스 품질 갭 모형 (GAP 4 ~ GAP 5)",
+      body: "• <span class='hl'>GAP 4 : 커뮤니케이션</span> (서비스 전달 → 고객의 인지)<br>  - 이유: <span class='ul'>과대광고, 커뮤니케이션 오류</span> / 해결방안: 증거 관리하기<br>• <span class='hl'>GAP 5 : 고객만족</span> (고객의 인지 ↔ 고객의 기대)<br>  - 앞선 GAP 1 ~ GAP 4가 누적되어 최종 고객만족 격차를 결정!",
+      tip: "GAP 4 커뮤니케이션(과대광고·오류) → GAP 5 고객만족(인지 vs 기대)"
+    },
+    {
+      source: "필기.hwp · 8주차 [8번]",
+      imp: "top",
+      title: "8. 서비스 회복의 역설 (Service Recovery Paradox) 그림 해석",
+      body: "• <span class='ul'>그림 해석</span>: x축은 시간, <span class='hl'>y축은 고객 충성도</span>이다.<br>  - <span class='ul'>점선</span>: 서비스 실패를 겪지 않은 사람<br>  - <span class='ul'>실선</span>: 서비스 실패를 겪었으나 극복한 사람<br>• <span class='hl'>결론</span>: 서비스 실패 직후 충성도가 떨어지지만, 이를 극복하면 점선보다 실선이 더 높이 올라가 <span class='hl'>서비스 실패를 겪고 극복한 사람이 기업 충성도가 더 높다!</span>",
+      tip: "점선 = 실패 안 겪은 사람 / 실선 = 실패 겪고 극복한 사람 (실선이 점선 위로 역전!)"
+    },
+    {
+      source: "필기.hwp · 8주차 [8번]",
+      imp: "high",
+      title: "8. 서비스 회복의 역설의 의미 및 구전 수치",
+      body: "• <span class='ul'>의미</span>: 서비스 실패에 대한 <span class='hl'>신속한 해결</span>은 충성스러운 고객을 확보하는 중요한 수단이다. 서비스 전달 프로세스에서는 고객이 직접 참여하므로, 서비스 회복 기술을 잘 습득한 직원은 서비스 실패를 오히려 고객의 충성도로 전환시킨다.<br>• <span class='ul'>구전 통계</span>: 문제가 해결된 고객들은 약 <span class='hl'>5명</span>의 사람들에게 그들의 경험에 대해 이야기한다. (불만스러운 고객은 보통 10~20명에게 이야기함)",
+      tip: "문제 해결 고객은 약 5명에게 긍정 구전! 신속한 해결 = 충성도 전환!"
+    },
+    {
+      source: "필기.hwp · 8주차 [7~8번] 총복습",
+      imp: "top",
+      title: "8주차 핵심 키워드 한눈에 정리",
+      body: "• <b>GAP 1</b>: 시장조사 (이해 부족) → 고객 이해하기<br>• <b>GAP 2</b>: 디자인 (능력 부족) → 서비스 디자인<br>• <b>GAP 3</b>: 부합성 (팀워크 결여, 직원역량·동기부여 부족) → 부합성<br>• <b>GAP 4</b>: 커뮤니케이션 (과대광고, 오류) → 증거 관리하기<br>• <b>GAP 5</b>: 고객만족 (고객의 인지 ↔ 고객의 기대)<br>• <b>회복의 역설</b>: 실패 극복 실선 > 무실패 점선 (충성도 역전)",
+      tip: "갭 번호별 '명칭 + 이유 + 해결방안' 세트를 짝지어 외우세요!"
+    }
+  ],
+  w10: [
+    {
+      source: "필기.hwp · 10주차 [9번]",
+      imp: "top",
+      title: "9. 서비스 프로세스 4가지 유형별 특징",
+      body: "[개별화된 생산방식 ↔ 표준화된 생산방식] 순서:<br>① <span class='hl'>잡샵(Job shop)</span>: 고객 주문 & 맞춤형, 개별작업·다양성, 범용장비·숙련공, 소량생산 (ex. 의료, 법률)<br>② <span class='hl'>뱃치프로세스(Batch)</span>: 일괄적 처리(묶음 생산), 한정 수량·소멸성 자산, 숙련도 상대적 낮음·표준화 일부 진행 (ex. 베이커리, 한정판 의류, 항공사, 영화관)<br>③ <span class='hl'>반복프로세스(Repetitive)</span>: 표준화 제품을 정해진 생산라인에서 대량생산, 잡샵보다 자동화 높아 효율적 (ex. 자동차, 컴퓨터 조립, 자동세차장)<br>④ <span class='hl'>연속프로세스(Continuous)</span>: 중단 없이 24시간 대량생산, 자동화 매우 높음, 단위당 생산비용 가장 저렴 (ex. 정유회사, 가스생산)",
+      tip: "잡샵(맞춤) → 뱃치(묶음) → 반복(조립라인) → 연속(24시간 자동·최저원가)"
+    },
+    {
+      source: "필기.hwp · 10주차 [10번]",
+      imp: "top",
+      title: "10. 모기지(Mortgage) 서비스 프로세스 흐름도 & 간트차트 해석",
+      body: "• <span class='ul'>모기지</span>: 집을 사기 위해 신청하는 대출<br>• <span class='ul'>단계별 사이클타임</span>: 모기지 수용 → 모기지 신청 → [<span class='hl'>부동산 조회 90분</span>]과 [<span class='hl'>신용리포트 45분 → 소유권 조사 30분</span>] 병렬 진행 → 신청완료 → <span class='hl'>최종승인(15분)</span> → 예(승인)/아니오(거부)<br>• <span class='hl'>핵심 계산 & 해석</span>: 1명당 총 걸리는 시간은 <span class='hl'>105분 (90 + 15)</span>이며, 가장 많은 시간(90분)이 걸려 전체 흐름의 능력을 제한하는 <span class='hl'>부동산 조회가 병목현상</span>이다.",
+      tip: "숫자 4개만 기억하세요: 부동산조회 90분(병목) / 신용 45분 / 소유권 30분 / 최종승인 15분 → 총 105분!"
+    },
+    {
+      source: "필기.hwp · 10주차 [11번]",
+      imp: "top",
+      title: "11. 프로세스 분석의 핵심 목적 3가지",
+      body: "① <span class='hl'>병목 현상 제거</span>: 서비스 흐름 중 정체가 발생하거나 대기 시간이 길어지는 구간을 찾아서 해결함<br>② <span class='hl'>실패점 관리</span>: 고객이 불만을 갖거나 실패가 자주 발생하는 지점을 파악하여 미리 방지하는 방안을 세움 (실수 방지 시스템)<br>③ <span class='hl'>고객 경험(CX) 향상</span>: 고객이 느끼는 불필요한 절차를 과감히 삭제하고 긍정적인 터치포인트를 강화",
+      tip: "프로세스 분석 3대 목적: 병(목현상 제거) · 실(패점 관리) · 고(객경험 향상)"
+    },
+    {
+      source: "필기.hwp · 10주차 [12번]",
+      imp: "top",
+      title: "12. 설비 배치: 운전면허 갱신 프로세스 절차 및 조건",
+      body: "• <span class='ul'>목표</span>: 직원을 1명 더 늘려주어 <span class='hl'>시간당 120명</span>의 지원자를 처리하도록 생산성 향상<br>• <span class='ul'>6가지 활동</span>: 1(지원서 확인) → 2(처리 및 기록비 수납) → 3(위반과 규제 사실 체크) → 4(시력 검사) → 5(사진 촬영) → 6(임시면허 발급)<br>• <span class='ul'>제약 조건</span>: 활동 1은 반드시 첫 번째, 활동 6은 반드시 마지막 순서이며 규정상 <span class='hl'>경찰관</span>이 처리. 활동 5에는 비싼 <span class='hl'>즉석카메라</span> 필요.",
+      tip: "1번 = 맨 처음 고정 / 6번 = 맨 마지막 + 경찰관 고정 / 5번 = 비싼 즉석카메라!"
+    },
+    {
+      source: "필기.hwp · 10주차 [12번]",
+      imp: "top",
+      title: "12. 운전면허 갱신 효율적 배치(리엔지니어링) 해석",
+      body: "• <span class='hl'>1, 4번 통합 (2명 배치)</span>: 지원서확인(1) + 시력검사(4)를 동시에 2명의 직원이 진행 → 시간당 65명 × 2인 = <span class='hl'>130명</span> 처리, 사이클타임 <span class='hl'>27.5초</span><br>• <span class='hl'>3번 병렬 (2명 배치)</span>: 위반과 규제 사실 체크(3)를 동시에 2명의 직원이 진행 → 시간당 60명 × 2인 = <span class='hl'>120명</span> 처리, 사이클타임 <span class='hl'>30초</span><br>• <span class='ul'>후속 순서</span>: 이후 <span class='hl'>2(수납, 시간당 120명) → 5(사진촬영, 시간당 180명) → 6(임시면허발급, 시간당 120명)</span> 순서로 진행하면 시간당 120명 목표 달성!",
+      tip: "필기 핵심 결론: '1,4번(2명, CT 27.5초) → 3번(2명, CT 30초) → 2 → 5 → 6 순서'로 시간당 120명 달성!"
+    }
+  ],
+  w11: [
+    {
+      source: "필기.hwp · 11주차 [13번]",
+      imp: "top",
+      title: "13. PDCA 사이클 개념 및 단계별 역할",
+      body: "• <span class='hl'>Plan (계획)</span>: 목표를 설정하고, 이를 달성하기 위한 구체적인 실행 계획과 기준을 세우는 단계<br>• <span class='hl'>Do (실행)</span>: 세운 계획대로 실제 업무나 프로세스를 수행하고, 그 과정에서 발생하는 데이터를 수집하는 단계<br>• <span class='hl'>Check (점검)</span>: 실행 결과를 처음에 세운 목표·기준과 비교하여 성과가 잘 나왔는지, 문제점이나 원인은 무엇인지 분석하는 단계<br>• <span class='hl'>Act (조치)</span>: 점검 결과 목표를 달성했다면 그 방식을 표준화하고, 미흡했다면 원인을 보완해 다음 Plan에 반영하는 단계<br>※ 해결책: 목표는 반드시 수치화(<span class='hl'>KPI</span>)하고 반복적으로 돌릴수록 가치가 높아짐!",
+      tip: "Plan(계획) → Do(실행·데이터수집) → Check(비교·원인분석) → Act(표준화 또는 보완 후 다음 Plan 반영)"
+    },
+    {
+      source: "필기.hwp · 11주차 [13번]",
+      imp: "top",
+      title: "13. PDCA가 현장에서 원활하게 기능하지 않는 이유",
+      body: "• <span class='hl'>Plan</span>: 목표나 계획이 애매모호하다 / 면밀한 계획 없이 무턱대고 실행한다 / 구성원이 공유하지 않는다<br>• <span class='hl'>Do</span>: '그림의 떡'으로 놔두고 실행에 옮기지 않는다 / 완전히 마치지 않고 그만둔다 / 중간점검 없이 끝까지 진행한다<br>• <span class='hl'>Check</span>: 일을 벌려놓기만 하고 점검·평가를 하지 않는다 / 목표가 애매해 평가하지 못한다 / <span class='hl'>원인을 규명해야 하는데 책임 추궁만 한다</span><br>• <span class='hl'>Act</span>: 실패나 반성한 점을 다음 단계에 활용하지 않는다 / 업무 방식 개선 대신 열심히 할 것만 강요한다 / 수박겉핥기식 개선책을 세운다",
+      tip: "Check의 '책임 추궁만 한다', Do의 '그림의 떡·중간점검 누락', Act의 '반성 미활용·수박겉핥기'가 단골 출제!"
+    },
+    {
+      source: "필기.hwp · 11주차 [14번]",
+      imp: "top",
+      title: "14. 품질 개선 도구 8가지 명칭 및 핵심 특성",
+      body: "① <span class='hl'>점검표</span>: 일정 기간 관찰된 불량 유형·발생 빈도 기록 및 수집(후속 도구의 기초 자료)<br>② <span class='hl'>런차트</span>: 시간에 따른 추세, 변화 시점(특이점), 순환주기 추적 및 개선 전후 비교<br>③ <span class='hl'>히스토그램</span>: 막대도표로 빈도수 분포, 중심 위치와 변동폭(산포) 파악<br>④ <span class='hl'>파레토 차트</span>: <span class='hl'>20:80 법칙</span>에 따라 발생 빈도순 나열로 개선 우선순위 결정<br>⑤ <span class='hl'>흐름도</span>: 프로세스 가시화, 병목 및 낭비(재작업 루프) 발견, 표준 작업 절차 수립<br>⑥ <span class='hl'>인과관계도표(피쉬본 차트)</span>: <span class='hl'>4M</span> 등으로 원인 체계적 구조화, 근본원인(<span class='hl'>5Why</span>) 추적<br>⑦ <span class='hl'>산포도</span>: 두 변수(X축과 Y축) 사이의 상관관계 검증 및 이상치 발견<br>⑧ <span class='hl'>관리도</span>: 관리 한계선 기준으로 <span class='hl'>우연 원인과 이상 원인 구분</span>, 불량 사전 예방",
+      tip: "점(수집)-런(추세)-히(분포)-파(80:20우선순위)-흐(공정흐름)-인(4M·5Why)-산(두변수상관)-관(우연vs이상원인)"
+    },
+    {
+      source: "필기.hwp · 11주차 [15번]",
+      imp: "top",
+      title: "15. 벤치마킹의 유형 ('무엇을' 3가지 vs '어떻게' 4가지)",
+      body: "• <span class='hl'>[무엇을?] 기준 3가지</span>:<br>  1) <span class='ul'>프로세스 벤치마킹</span>: 관련 절차나 과정을 배움 (단기간 재정적 성과 발생)<br>  2) <span class='ul'>성과 벤치마킹</span>: 가격·품질·속도 등 제품·서비스 비교, 주로 <span class='hl'>역설계(완제품 분해)</span> 활용 (ex. 제록스 복사기 분해, 주식시장 지수)<br>  3) <span class='ul'>전략적 벤치마킹</span>: 장기적 경쟁우위 확보를 위한 비즈니스 모델 혁신 (<span class='hl'>숲 전체를 바라보는 경영 활동</span>, 즉각 성과는 어려움)<br>• <span class='hl'>[어떻게?] 기준 4가지</span>: ① <span class='ul'>내부 벤치마킹</span>(사내 부서·지점) ② <span class='ul'>경쟁 벤치마킹</span>(동종 업계 경쟁사) ③ <span class='ul'>기능 벤치마킹</span>(타 업계 특정 우수 부서 기능) ④ <span class='ul'>포괄적 벤치마킹</span>(무관한 이종 산업의 혁신 프로세스)",
+      tip: "무엇을(3): 프(로세스)·성(과-역설계)·전(략적-숲) / 어떻게(4): 내(부)·경(쟁)·기(능)·포(괄적)"
+    },
+    {
+      source: "필기.hwp · 11주차 [16~17번]",
+      imp: "top",
+      title: "16. 식스 시그마 vs 기존 품질관리 & 17. 지방 은행 대출 VSM",
+      body: "• <span class='hl'>16. 식스 시그마 vs 기존 품질 관리 기법</span>:<br>  - <span class='ul'>6시그마</span>: 정보화 사회 21세기형 관리 기법, 불량 원인을 근본적으로 제거, 회사 전체 시스템 구조 자체를 개선<br>  - <span class='ul'>기존 품질관리(QC/QI)</span>: 대량생산 시대 공장 중심 운동, 최종 생산품의 불량을 줄이는 데 초점, 품질 실패 비용이 큼<br>• <span class='hl'>17. 린 서비스 & 지방 은행 대출 VSM 해석</span>:<br>  - 린 서비스: 모든 과정에서 낭비 제거 및 가치 극대화<br>  - <span class='hl'>VSM 계산</span>: 부가가치 시간 = <span class='hl'>95분</span>, 비부가가치 시간 = <span class='hl'>45분</span>, 처리시간 = <span class='hl'>140분</span><br>  - <span class='hl'>전체 효율성</span> = 총부가가치시간(95) ÷ 처리시간(140) = <span class='hl'>68%</span>",
+      tip: "VSM 숫자 4개: 부가가치 95분 / 비부가가치 45분 / 처리시간 140분 / 전체 효율성 68%!"
+    }
+  ],
+  w14: [
+    {
+      source: "필기.hwp · 14주차 [18번]",
+      imp: "top",
+      title: "18. 서비스 공급사슬 관리(SCM)의 특징 및 목적",
+      body: "• <span class='hl'>특징</span>: 공급과 수요의 통합을 목적으로 한 공급사슬의 전략적 조정이며, <span class='hl'>정보, 자금, 물류의 흐름</span>을 파악한다.<br>• <span class='hl'>목적</span>: 비효율적인 요소를 제거함으로써 공통의 비용을 절감하는 동시에 고객에게 가장 짧은 시간 안에 효과적으로 서비스 및 상품을 제공하여 <span class='hl'>고객만족(가치) 극대화하고, 기업의 이윤을 극대화</span>하고자 하는 것!",
+      tip: "SCM 3대 흐름 = '정보, 자금, 물류' / 2대 극대화 목표 = '고객만족(가치) 극대화 + 기업 이윤 극대화'"
+    },
+    {
+      source: "필기.hwp · 14주차 [18번]",
+      imp: "top",
+      title: "18. SCM 실시 이유 (4대 기대효과·이점)",
+      body: "적시 정보 공유와 전체 당사자의 공동 계획·실천을 통한 기대효과:<br>① <span class='hl'>재고감소</span>: 재고 회전율 증가, 제품수율 향상, 적정 재고 유지비용 감소, 판매·생산계획 정확도 향상, 불량자재 재고 비율 감소<br>② <span class='hl'>매출증가</span>: 부품 모듈화·공용화율 향상, 인터넷 구매비율 증가, 판매이익 증가<br>③ <span class='hl'>운영비용감소</span>: 제조원가율 감소, 불량 감소, 설비 생산성·가동율 향상, 라인 정지 시간 감소, 원자재 구매원가 절감<br>④ <span class='hl'>품질·서비스 관련비용 감소</span>: 실패비용 감소, 고객만족도 향상, 설계 변경시간 및 신제품 개발 리드타임 단축, 공급지연건수 감소",
+      tip: "SCM 기대효과 4대 영역: 재고감소 · 매출증가 · 운영비용감소 · 품질/서비스 관련비용 감소"
+    },
+    {
+      source: "필기.hwp · 14주차 [19번]",
+      imp: "top",
+      title: "19. 채찍효과(Bullwhip Effect)의 개념 (수요왜곡 & 변화확산)",
+      body: "• <span class='hl'>개념</span>: 공급사슬관리에서 반복적으로 발생하는 문제점 중 하나로, 제품에 대한 수요 정보가 공급사슬상의 참여주체(소매상 → 도매상 → 제조업체)를 하나씩 거쳐서 전달될 때마다 계속 왜곡됨을 의미한다.<br>• <span class='hl'>수요왜곡</span>: 공급망에 있어서 소매상–도매상–제조업체의 주문현상이 실제 소비자가 구매하는 실제 수요보다 더 큰 변화를 유도하는 것<br>• <span class='hl'>변화확산</span>: 주문량의 변화가 공급망을 따라가면서 증대되는 것",
+      tip: "채찍효과 2대 핵심 키워드: '수요왜곡' + '변화확산'"
+    },
+    {
+      source: "필기.hwp · 14주차 [19번]",
+      imp: "top",
+      title: "19. 채찍효과의 발생 원인 ① ~ ③",
+      body: "① <span class='hl'>전통적인 수요예측</span>: 소비자의 실제 수요에 의존하지 않고, 각 주체들이 자사에 들어온 주문량에만 근거해 독립적으로 예측 → 중복 수요 예측의 원인<br>② <span class='hl'>긴 리드타임 (긴 리드타임과 변동성)</span>: 리드타임이 길어지거나 변동이 있으면 작은 변화도 안전재고와 재주문점 산정, 주문량에 큰 변동을 초래<br>③ <span class='hl'>일괄-대량주문</span>: 특정 일정에 맞춰 한꺼번에 많은 양을 주문하여 수요와 공급량을 일치시키지 못해 재고가 없거나 너무 많이 남는 현상 발생",
+      tip: "원인 1~3: ① 전통적인 수요예측 ② 긴 리드타임 ③ 일괄-대량주문"
+    },
+    {
+      source: "필기.hwp · 14주차 [19번]",
+      imp: "top",
+      title: "19. 채찍효과의 발생 원인 ④ ~ ⑥",
+      body: "④ <span class='hl'>가격변동</span>: 성수기(추석·설·크리스마스) 가격 인상 및 시즌 끝 할인으로 인해, 도소매업체가 저렴할 때 한꺼번에 대량 구매해 재고로 쌓아두고 몇 달 동안 주문하지 않는 현상<br>⑤ <span class='hl'>품절방지를 위한 과잉 주문</span>: 수요 폭증 시 제조업체가 도소매업체별로 물량을 할당할 것을 대비해 실수요보다 더 많은 양을 주문하는 것 (방지책: 반품제약 엄격화, 과거주문 실적 기준 할당)<br>⑥ <span class='hl'>전통적인 기업조직과 행태의 문제 (신뢰결여)</span>: 자신의 이익만 추구하는 기회주의적 태도, 다른 구성원 비난, 중복 투자, 유용한 정보 미공유",
+      tip: "원인 4~6: ④ 가격변동 ⑤ 품절방지를 위한 과잉 주문 ⑥ 전통적 기업조직과 행태(신뢰결여)"
+    }
+  ]
+};
+
+// ==========================================
+// 2. 중복 ZERO · 난이도 상/중/하 완벽 분리 문제 은행 (총 66문항, 각 문항 100% 고유 출제)
+// - easy(하): 핵심 용어·기본 정의·단순 개념 확인 (22문항)
+// - mid(중): 그림·수치 계산·사례 매칭·비교 구분 (24문항)
+// - hard(상): 종합 서술형·다중 조건 판별·응용 추론 (20문항)
+// ==========================================
+const QUESTION_BANK = [
+  // ================= [5주차 · 주제 1: 전략적 서비스 비전 & 삼시세끼] (10문항) =================
+  {
+    id: "u5_e1", lesson: "w5", diff: "easy", imp: "top", type: "mc", source: "필기.hwp · 5주차 [1번]",
+    prompt: "전략적 서비스 비전의 4가지 구성요소 순서로 올바른 것은?",
+    options: [
+      "목표 세분시장의 선정 → 전략적 서비스 컨셉의 개발 → 운영 전략의 수립 → 서비스 전달 시스템",
+      "서비스 전달 시스템 → 운영 전략의 수립 → 전략적 서비스 컨셉의 개발 → 목표 세분시장의 선정",
+      "전략적 서비스 컨셉의 개발 → 목표 세분시장의 선정 → 서비스 전달 시스템 → 운영 전략의 수립",
+      "운영 전략의 수립 → 서비스 전달 시스템 → 목표 세분시장의 선정 → 전략적 서비스 컨셉의 개발"
+    ],
+    answer: 0,
+    explain: "누구를 대상으로(목표 세분시장) → 어떤 서비스를(서비스 컨셉) → 어떻게 생산하여(운영 전략) → 어떻게 전달할 것인가(전달 시스템) 순서입니다."
+  },
+  {
+    id: "u5_e2", lesson: "w5", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 5주차 [1번]",
+    prompt: "전략적 서비스 비전 4요소 중 '어떻게 생산하여'에 해당하는 세 번째 단계는 무엇인가요? (4글자)",
+    answer: ["운영전략", "운영 전략", "운영 전략의 수립"],
+    hint: "ㅇㅇㅈㄹ",
+    explain: "3단계는 '운영 전략의 수립'입니다."
+  },
+  {
+    id: "u5_e3", lesson: "w5", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 5주차 [1번]",
+    prompt: "전략적 서비스 비전 4요소 중 '어떻게 전달할 것인가'에 해당하는 네 번째 단계는 무엇인가요? (8글자)",
+    answer: ["서비스전달시스템", "서비스 전달시스템", "서비스 전달 시스템"],
+    hint: "ㅅㅂㅅ ㅈㄷ ㅅㅅㅌ",
+    explain: "4단계는 '서비스 전달 시스템'입니다."
+  },
+  {
+    id: "u5_e4", lesson: "w5", diff: "easy", imp: "norm", type: "mc", source: "필기.hwp · 5주차 [1번]",
+    prompt: "기업이 보유한 경영자원과 핵심역량이 갖추어야 할 두 가지 조건으로 옳은 것은?",
+    options: [
+      "경쟁기업들이 갖지 않은 독특한 것이어야 하며, 산업의 핵심 성공요인과 부합되어야 한다.",
+      "경쟁기업과 동일한 자원이어야 하며, 단기 유행에만 맞추면 된다.",
+      "설비 규모만 크면 되며, 산업의 핵심 성공요인과는 무관해도 된다.",
+      "외부에서 언제든 쉽게 복제할 수 있는 일반적인 자원이어야 한다."
+    ],
+    answer: 0,
+    explain: "독특한 것이어야 하며 산업이 요구하는 핵심 성공요인과 부합되어야 합니다."
+  },
+  {
+    id: "u5_m1", lesson: "w5", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 5주차 [1번]",
+    prompt: "전략적 서비스 비전의 4요소와 각 단계의 핵심 질문을 알맞게 짝지으세요.",
+    pairs: [
+      { left: "목표 세분시장의 선정", right: "누구를 대상으로" },
+      { left: "전략적 서비스 컨셉의 개발", right: "어떤 서비스를" },
+      { left: "운영 전략의 수립", right: "어떻게 생산하여" },
+      { left: "서비스 전달 시스템", right: "어떻게 전달할 것인가" }
+    ],
+    explain: "4가지 요소와 핵심 질문의 1:1 대응 관계입니다."
+  },
+  {
+    id: "u5_m2", lesson: "w5", diff: "mid", imp: "high", type: "match", source: "필기.hwp · 5주차 [1번]",
+    prompt: "tvN '삼시세끼' 사례를 전략적 서비스 비전 4요소에 맞게 짝지으세요.",
+    pairs: [
+      { left: "목표 세분시장의 선정", right: "15세 이상 전원생활·웰빙·가족 정 그리워하는 층" },
+      { left: "전략적 서비스 컨셉", right: "전원생활 여유로움·자급자족·즐거운 식사의 감정" },
+      { left: "운영 전략의 수립", right: "남자들의 요리·게스트·동물 출연·차별화 포맷" },
+      { left: "서비스 전달 시스템", right: "tvN 금요일 밤 편성·인터넷(미공개 컷·요리레시피)" }
+    ],
+    explain: "삼시세끼 사례의 4요소별 구체적 내용입니다."
+  },
+  {
+    id: "u5_m3", lesson: "w5", diff: "mid", imp: "high", type: "mc", source: "필기.hwp · 5주차 [1번]",
+    prompt: "삼시세끼 사례의 '서비스 전달 시스템'에 해당하는 내용으로만 묶인 것은?",
+    options: [
+      "케이블 TV(tvN), 금요일 밤 9시 45분~11시 25분 편성, 인터넷 매체(미공개 컷·요리레시피)",
+      "남자들의 요리, 동물 출연진, 의외의 게스트, 기존 예능과 차별화된 포맷",
+      "15세 이상 전 연령 남녀, 도시를 벗어나 전원생활을 하고 싶은 연령층",
+      "전원 생활의 여유로움, 자급자족, 함께 만들어 먹는 즐거운 식사의 감정"
+    ],
+    answer: 0,
+    explain: "채널(tvN), 방영시간 선택(금요일 밤), 인터넷 매체 소통이 서비스 전달 시스템입니다."
+  },
+  {
+    id: "u5_h1", lesson: "w5", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 5주차 [1번]",
+    prompt: "[서술형] 전략적 서비스 비전의 4가지 요소를 순서대로 적고, '삼시세끼' 사례에 적용된 4가지 요소의 내용을 각각 1가지 이상 서술하시오.",
+    keywords: ["목표", "컨셉", "운영", "전달", "요리", "tvN"],
+    minMatch: 4,
+    hint: "목표 세분시장(15세 이상·전원생활), 서비스 컨셉(자급자족·즐거운 식사), 운영 전략(남자 요리·동물·게스트), 전달 시스템(tvN 금요일 밤·인터넷 레시피)",
+    rubric: {
+      core: "① 목표 세분시장(15세 이상 전원생활·웰빙·가족의 정 추구층) ② 전략적 서비스 컨셉(전원 여유·자급자족·즐거운 식사의 감정) ③ 운영 전략(남자 요리·동물·게스트·차별화 포맷) ④ 서비스 전달 시스템(tvN 금요일 밤 편성·인터넷 미공개 컷 및 요리레시피)",
+      model: "전략적 서비스 비전은 ① 목표 세분시장의 선정 ② 전략적 서비스 컨셉의 개발 ③ 운영 전략의 수립 ④ 서비스 전달 시스템으로 구성됩니다. 삼시세끼는 ① 15세 이상 전원생활·웰빙과 가족의 정을 그리워하는 층을 목표시장으로 삼고, ② 자급자족과 함께 먹는 즐거운 식사의 감정을 컨셉으로 잡았으며, ③ 남자들의 요리·동물·게스트 출연을 운영 전략으로, ④ tvN 금요일 밤 편성과 인터넷 미공개 컷·레시피 소통을 전달 시스템으로 활용했습니다."
+    }
+  },
+  {
+    id: "u5_h2", lesson: "w5", diff: "hard", imp: "high", type: "mc", source: "필기.hwp · 5주차 [1번]",
+    prompt: "삼시세끼의 전략적 서비스 비전 분석 중 '운영 전략'과 '서비스 컨셉'이 잘못 연결된 항목은?",
+    options: [
+      "운영 전략 — 방영시간의 전략적 선택 (금요일 밤 9시 45분~11시 25분)",
+      "운영 전략 — 남자들의 요리 및 의외의 게스트·동물 출연",
+      "서비스 컨셉 — 자급자족 및 함께 만들어 먹는 즐거운 식사의 감정",
+      "서비스 컨셉 — 프로그램의 독창성 및 전원 생활의 여유로움"
+    ],
+    answer: 0,
+    explain: "방영시간의 전략적 선택(금요일 밤 9시 45분~11시 25분)은 '서비스 전달 시스템'에 해당합니다."
+  },
+
+  // ================= [7주차 · 주제 2~6] (16문항) =================
+  {
+    id: "u7_e1", lesson: "w7", diff: "easy", imp: "top", type: "mc", source: "필기.hwp · 7주차 [2번]",
+    prompt: "다음 중 '원가주도 전략'의 세부 실행 방법으로 옳은 것은?",
+    options: [
+      "저가격 고객을 찾고, 고객 서비스를 표준화하며, 네트워크 비용을 감소시킨다.",
+      "무형적 요소를 유형화하고, 표준제품을 고객화한다.",
+      "서비스 종업원의 훈련에 집중 투자하고 품질을 엄격히 통제한다.",
+      "인식된 위험을 감소시켜 프리미엄 가격을 책정한다."
+    ],
+    answer: 0,
+    explain: "원가주도 전략은 저가격 고객 찾기, 표준화, 개인적 요소 축소, 네트워크 비용 감소, 오프라인 운영 활용이 특징입니다."
+  },
+  {
+    id: "u7_e2", lesson: "w7", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 7주차 [2번]",
+    prompt: "3가지 본원적 경쟁전략 중 '특정 시장세분화에 의한 원가주도 또는 차별화 전략을 응용하는 전략'은? (5글자)",
+    answer: ["집중화전략", "집중화 전략"],
+    hint: "ㅈㅈㅎ ㅈㄹ",
+    explain: "집중화 전략입니다."
+  },
+  {
+    id: "u7_e3", lesson: "w7", diff: "easy", imp: "top", type: "mc", source: "필기.hwp · 7주차 [3번]",
+    prompt: "포터의 5가지 경쟁요인(5 Forces) 모델의 근본적인 분석 목적은 무엇인가요?",
+    options: [
+      "이익을 낼 수 있는 시장인지 아닌지를 판단하기 위한 분석법",
+      "기업 내부 직원의 근태와 급여를 계산하기 위한 인사 평가법",
+      "제품 불량률을 3.4 PPM 이하로 줄이기 위한 통계 기법",
+      "창고 재고의 회전율만을 계산하기 위한 물류 기법"
+    ],
+    answer: 0,
+    explain: "5 Forces 모델은 '이익을 낼 수 있는 시장인지 아닌지를 판단하기 위한 분석법'입니다."
+  },
+  {
+    id: "u7_e4", lesson: "w7", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 7주차 [6번]",
+    prompt: "IT 활용의 부정적 측면 4가지는 ① 공정성, ② 사생활 침해, ③ 자료 보안성, ④ (      )이다. 빈칸의 5글자는?",
+    answer: ["정보신뢰성", "정보 신뢰성", "신뢰성"],
+    hint: "ㅈㅂ ㅅㄹㅅ ('그 정보는 정확한가?')",
+    explain: "정보 신뢰성(획득한 소비자 정보의 정확성)입니다."
+  },
+  {
+    id: "u7_m1", lesson: "w7", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 7주차 [2번]",
+    prompt: "원가주도 전략과 차별화 전략의 실행 방법을 알맞게 짝지으세요.",
+    pairs: [
+      { left: "원가주도 전략 ①", right: "서비스 전달에서 개인적 요소를 줄인다" },
+      { left: "원가주도 전략 ②", right: "오프라인 서비스 운영을 활용한다" },
+      { left: "차별화 전략 ①", right: "무형적 요소를 유형화 하고 표준제품을 고객화한다" },
+      { left: "차별화 전략 ②", right: "인식된 위험을 감소시키고 종업원 훈련·품질 통제" }
+    ],
+    explain: "원가주도(개인요소 축소·오프라인 운영) vs 차별화(유형화·고객화·위험감소·훈련·품질통제)!"
+  },
+  {
+    id: "u7_m2", lesson: "w7", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 7주차 [3번]",
+    prompt: "포터의 5 Forces 모델에서 제시된 4가지 진입장벽의 의미를 짝지으세요.",
+    pairs: [
+      { left: "규모의 경제 장벽", right: "거대한 생산 규모를 통해 원가우위를 확보한 경우" },
+      { left: "제품의 차별화 장벽", right: "이미 진출한 제품의 높은 인지도나 충성도를 보유한 경우" },
+      { left: "자본 장벽", right: "필요한 자본의 규모가 너무 큰 경우" },
+      { left: "정부 정책의 장벽", right: "정부가 경쟁업체의 숫자를 제한하는 경우" }
+    ],
+    explain: "4가지 진입장벽(규모의 경제, 제품 차별화, 자본, 정부 정책)의 정의입니다."
+  },
+  {
+    id: "u7_m3", lesson: "w7", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 7주차 [4번]",
+    prompt: "5 Forces 분석 결과에 따른 방어(Defense) 액션과 공격(Offense) 액션을 짝지으세요.",
+    pairs: [
+      { left: "방어 액션 ①", right: "신규 진입이 어려운 환경 조성 & 독창적 제품 추구" },
+      { left: "방어 액션 ②", right: "공급자와 특별관계 구축 & 구매자 마음 고정" },
+      { left: "공격 액션 ①", right: "신규 진입이 용이한 환경 조성 & 자사 제품으로 대체" },
+      { left: "공격 액션 ②", right: "공급자-경쟁사 관계 붕괴 & 기존 기업 우위 깨트림" }
+    ],
+    explain: "방어 액션과 공격 액션의 대비 구조입니다."
+  },
+  {
+    id: "u7_m4", lesson: "w7", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 7주차 [6번]",
+    prompt: "정보기술(IT)의 긍정적 측면(2×2 표)을 알맞게 짝지으세요.",
+    pairs: [
+      { left: "[외부 – 온라인]", right: "진입장벽 설정 (예약제도, 수시 이용자 클럽, 전환비용)" },
+      { left: "[내부 – 온라인]", right: "수익창출 (수율관리, 판매시점관리, 전문가 시스템)" },
+      { left: "[외부 – 오프라인]", right: "데이터베이스 자산 (정보판매, 서비스 개발, 마이크로 마케팅)" },
+      { left: "[내부 – 오프라인]", right: "생산성 향상 (재고파악, 자료포괄분석 DEA)" }
+    ],
+    explain: "IT의 긍정적 전략 역할 4가지 영역입니다."
+  },
+  {
+    id: "u7_m5", lesson: "w7", diff: "mid", imp: "norm", type: "mc", source: "필기.hwp · 7주차 [6번]",
+    prompt: "가상의 가치사슬을 통해 물리적 가치사슬(생산·유통·소매·고객)이 확장되는 4단계 가치의 연결이 옳은 것은?",
+    options: [
+      "신프로세스(생산) → 신지식(유통) → 신제품(소매) → 신관계(고객)",
+      "신관계(생산) → 신제품(유통) → 신지식(소매) → 신프로세스(고객)",
+      "원가절감(생산) → 광고홍보(유통) → 재고폐기(소매) → 가격인하(고객)",
+      "시장조사(생산) → 설비배치(유통) → 품질검사(소매) → 사후보상(고객)"
+    ],
+    answer: 0,
+    explain: "생산(신프로세스) → 유통(신지식) → 소매(신제품) → 고객(신관계)으로 확장됩니다."
+  },
+  {
+    id: "u7_h1", lesson: "w7", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 7주차 [5번]",
+    prompt: "[서술형] SWOT 분석이 중요한 이유 3가지와 SWOT 분석 실시 시 주의점 3가지를 모두 서술하시오.",
+    keywords: ["개선", "기회", "위험", "목적", "강점", "만능"],
+    minMatch: 4,
+    hint: "중요한 이유(개선할 점, 기회, 위험 영역 파악) + 주의점(목적 정해두기, 기회와 강점 혼동 금지, 만능 분석법 아님)",
+    rubric: {
+      core: "중요한 이유: (1) 개선할 점을 파악 (2) 기회를 식별 (3) 위험이 있는 영역을 파악 / 주의점: ① 목적·목표는 반드시 정해두기 ② 기회(외부 요인)와 강점(자사의 주체적 특성)을 혼동하지 않기 ③ 만능 분석 방법이 아니라는 것을 이해해두기",
+      model: "SWOT 분석은 ① 개선할 점을 파악하고 ② 기회를 식별하며 ③ 위험이 있는 영역을 파악하기 위해 중요합니다. 실시 시 주의점으로는 ① 목적과 목표를 반드시 정해둘 것 ② 외부 요인인 '기회'와 자사의 주체적 특성인 '강점'을 혼동하지 말 것 ③ 만능 분석 방법이 아니라는 것을 이해해 둘 것이 있습니다."
+    }
+  },
+  {
+    id: "u7_h2", lesson: "w7", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 7주차 [6번]",
+    prompt: "[서술형] 서비스 경영에서 정보기술(IT)의 긍정적 측면 4가지(외부/내부 × 온라인/오프라인)와 부정적 측면 4가지를 비교 서술하시오.",
+    keywords: ["진입장벽", "수익창출", "데이터베이스", "생산성", "공정성", "사생활", "보안성", "신뢰성"],
+    minMatch: 5,
+    hint: "긍정(진입장벽 설정, 수익창출, 데이터베이스 자산, 생산성 향상) vs 부정(공정성, 사생활 침해, 자료 보안성, 정보 신뢰성)",
+    rubric: {
+      core: "긍정: [외부-온라인] 진입장벽 설정, [내부-온라인] 수익창출, [외부-오프라인] 데이터베이스 자산, [내부-오프라인] 생산성 향상 / 부정: ① 공정성(수율관리 가격변동) ② 사생활 침해(구매기록 공유) ③ 자료 보안성(정보 유출·판매) ④ 정보 신뢰성(정보 정확성)",
+      model: "정보기술(IT)의 긍정적 측면은 [외부-온라인] 예약제도 등을 통한 진입장벽 설정, [내부-온라인] 수율관리·POS를 통한 수익창출, [외부-오프라인] 데이터베이스 자산을 활용한 마이크로 마케팅, [내부-오프라인] 재고파악·DEA를 통한 생산성 향상입니다. 반면 부정적 측면으로는 ① 공정성 ② 사생활 침해 ③ 자료 보안성(유출) ④ 정보 신뢰성(정확성) 문제가 있습니다."
+    }
+  },
+  {
+    id: "u7_h3", lesson: "w7", diff: "hard", imp: "top", type: "mc", source: "필기.hwp · 7주차 [3번, 5번]",
+    prompt: "5 Forces 모델과 SWOT 분석에 대한 비교 설명으로 옳지 않은 것은?",
+    options: [
+      "SWOT 분석에서 '기회(O)'는 자사가 통제할 수 있는 내부의 주체적 특성이고, '강점(S)'은 외부 시장 추세이다.",
+      "5 Forces 모델은 이익을 낼 수 있는 시장인지 아닌지를 판단하기 위한 산업 분석법이다.",
+      "SWOT 분석은 개별 기업 수준의 분석도구로서 경쟁우위를 밝히고 상황 계획 수립에 도움을 준다.",
+      "5 Forces에서 구매자의 전환 비용이 낮고 대체재 구매 경향이 높을수록 대체제의 위협이 커진다."
+    ],
+    answer: 0,
+    explain: "반대입니다! '기회(O)'는 시장과 소비자 경향을 나타내는 외부 요인(통제 불가)이고, '강점(S)'이 자사의 주체적 특성입니다."
+  },
+
+  // ================= [8주차 · 주제 7~8: 갭 모형 & 서비스 회복의 역설] (10문항) =================
+  {
+    id: "u8_e1", lesson: "w8", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 8주차 [7번]",
+    prompt: "서비스 품질 갭 모형에서 '고객의 기대 → 고객의 기대에 대한 경영자의 인식' 사이에 경영자의 이해 부족으로 발생하는 1번 갭의 이름은? (4글자)",
+    answer: ["시장조사", "GAP 1", "Gap 1"],
+    hint: "ㅅㅈㅈㅅ (해결방안: 고객 이해하기)",
+    explain: "GAP 1 : 시장조사입니다."
+  },
+  {
+    id: "u8_e2", lesson: "w8", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 8주차 [7번]",
+    prompt: "서비스 품질 갭 모형에서 '서비스 표준 → 서비스 전달' 사이에 팀워크 결여·직원역량 부족·동기부여 부족으로 발생하는 3번 갭의 이름은? (3글자)",
+    answer: ["부합성", "GAP 3", "Gap 3"],
+    hint: "ㅂㅎㅅ",
+    explain: "GAP 3 : 부합성입니다."
+  },
+  {
+    id: "u8_e3", lesson: "w8", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 8주차 [7번]",
+    prompt: "서비스 품질 갭 모형에서 '고객의 인지 ↔ 고객의 기대' 사이에 발생하는 마지막 5번 갭의 이름은? (4글자)",
+    answer: ["고객만족", "고객 만족", "GAP 5", "Gap 5"],
+    hint: "ㄱㄱㅁㅈ",
+    explain: "GAP 5 : 고객만족입니다."
+  },
+  {
+    id: "u8_m1", lesson: "w8", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 8주차 [7번]",
+    prompt: "서비스 품질 갭 모형(GAP 1 ~ GAP 4)의 명칭과 발생 이유를 정확히 짝지으세요.",
+    pairs: [
+      { left: "GAP 1 : 시장조사", right: "이유 : 경영자의 이해 부족" },
+      { left: "GAP 2 : 디자인", right: "이유 : 경영자의 능력 부족" },
+      { left: "GAP 3 : 부합성", right: "이유 : 팀워크 결여, 직원역량·동기부여 부족" },
+      { left: "GAP 4 : 커뮤니케이션", right: "이유 : 과대광고, 커뮤니케이션 오류" }
+    ],
+    explain: "GAP 1~4의 명칭과 발생 원인입니다."
+  },
+  {
+    id: "u8_m2", lesson: "w8", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 8주차 [7번]",
+    prompt: "서비스 품질 갭 모형(GAP 1 ~ GAP 4)과 해결방안을 알맞게 짝지으세요.",
+    pairs: [
+      { left: "GAP 1 : 시장조사", right: "해결방안 : 고객 이해하기" },
+      { left: "GAP 2 : 디자인", right: "해결방안 : 서비스 디자인" },
+      { left: "GAP 3 : 부합성", right: "해결방안 : 부합성" },
+      { left: "GAP 4 : 커뮤니케이션", right: "해결방안 : 증거 관리하기" }
+    ],
+    explain: "필기에 정리된 GAP 1~4별 해결방안입니다."
+  },
+  {
+    id: "u8_m3", lesson: "w8", diff: "mid", imp: "high", type: "mc", source: "필기.hwp · 8주차 [8번]",
+    prompt: "'서비스 회복의 역설(Service Recovery Paradox)' 그래프에 대한 설명으로 옳은 것은?",
+    options: [
+      "y축은 고객 충성도이며, 실선(실패를 겪었으나 극복한 사람)이 점선(실패를 겪지 않은 사람)보다 더 높아진다.",
+      "점선(실패를 겪지 않은 사람)이 항상 실선(실패 극복한 사람)보다 위에 위치한다.",
+      "문제가 해결된 고객들은 평균 10~20명에게 자신의 경험을 이야기한다.",
+      "서비스 전달 프로세스에서는 고객이 직접 참여하지 않는다."
+    ],
+    answer: 0,
+    explain: "실선(실패 극복)이 점선(실패 미경험)보다 높아져 기업 충성도가 더 높아지며, 문제가 해결된 고객은 약 5명에게 이야기합니다."
+  },
+  {
+    id: "u8_h1", lesson: "w8", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 8주차 [7번]",
+    prompt: "[서술형] 서비스 품질 갭 모형(GAP 1 ~ GAP 5)의 각 갭 명칭, 연결 구간(화살표), 발생 이유를 모두 서술하시오.",
+    keywords: ["시장조사", "디자인", "부합성", "커뮤니케이션", "고객만족", "이해 부족", "능력 부족", "팀워크", "과대광고"],
+    minMatch: 5,
+    hint: "GAP1 시장조사(기대→인식, 이해 부족), GAP2 디자인(인식→표준, 능력 부족), GAP3 부합성(표준→전달, 팀워크·역량·동기 부족), GAP4 커뮤니케이션(전달→인지, 과대광고), GAP5 고객만족(인지↔기대)",
+    rubric: {
+      core: "GAP1 시장조사(고객 기대→경영자 인식, 이해 부족), GAP2 디자인(경영자 인식→서비스 표준, 능력 부족), GAP3 부합성(서비스 표준→서비스 전달, 팀워크 결여·직원역량·동기부여 부족), GAP4 커뮤니케이션(서비스 전달→고객 인지, 과대광고·오류), GAP5 고객만족(고객 인지↔고객 기대)",
+      model: "GAP 1(시장조사)은 고객의 기대와 경영자 인식 사이에서 경영자의 이해 부족으로 발생합니다. GAP 2(디자인)는 경영자 인식과 서비스 표준 사이에서 경영자의 능력 부족으로 발생합니다. GAP 3(부합성)은 서비스 표준과 서비스 전달 사이에서 팀워크 결여·직원역량·동기부여 부족으로 발생합니다. GAP 4(커뮤니케이션)는 서비스 전달과 고객 인지 사이에서 과대광고·커뮤니케이션 오류로 발생하며, 이들이 누적되어 최종 GAP 5(고객만족: 고객의 인지와 기대 차이)가 결정됩니다."
+    }
+  },
+  {
+    id: "u8_h2", lesson: "w8", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 8주차 [8번]",
+    prompt: "[서술형] 서비스 회복의 역설(Service Recovery Paradox) 그래프의 점선·실선 해석과 기업이 얻는 시사점(의미)을 서술하시오.",
+    keywords: ["점선", "실선", "충성도", "신속", "회복", "전환"],
+    minMatch: 3,
+    hint: "y축(고객 충성도), 점선(실패 미경험), 실선(실패 겪었으나 극복) → 신속한 해결과 회복 기술 습득 직원이 실패를 고객 충성도로 전환!",
+    rubric: {
+      core: "그래프: y축은 고객 충성도, 점선은 서비스 실패를 겪지 않은 사람, 실선은 실패를 겪었으나 극복한 사람으로 실선이 점선보다 높아짐 / 의미: 신속한 해결은 충성고객 확보의 중요 수단이며, 회복 기술을 습득한 직원은 서비스 실패를 오히려 고객의 충성도로 전환시킴",
+      model: "서비스 회복의 역설 그래프에서 y축은 고객 충성도를 나타내며, 서비스 실패를 겪지 않은 사람(점선)보다 서비스 실패를 겪었으나 극복한 사람(실선)의 충성도가 더 높게 나타납니다. 이는 서비스 실패에 대한 신속한 해결과 직원의 서비스 회복 기술 습득이 실패 상황을 오히려 높은 고객 충성도로 전환시키는 핵심 수단임을 의미합니다."
+    }
+  },
+
+  // ================= [10주차 · 주제 9~12: 프로세스 유형 · 모기지 · 분석목적 · 운전면허] (12문항) =================
+  {
+    id: "u10_e1", lesson: "w10", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 10주차 [9번]",
+    prompt: "서비스 프로세스 4유형 중 '일괄적 처리(묶음 생산 공정)로 베이커리, 한정판 의류 생산, 항공사, 영화관이 해당하는 유형'은? (6글자)",
+    answer: ["뱃치프로세스", "배치프로세스", "뱃치 프로세스", "Batch"],
+    hint: "ㅂㅊ ㅍㄹㅅㅅ",
+    explain: "뱃치프로세스(Batch)입니다."
+  },
+  {
+    id: "u10_e2", lesson: "w10", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 10주차 [9번]",
+    prompt: "서비스 프로세스 4유형 중 '표준화된 제품을 중단 없이 24시간 대량 생산하며 단위당 생산 비용이 가장 저렴한 유형(정유회사, 가스생산)'은? (7글자)",
+    answer: ["연속프로세스", "연속 프로세스", "Continuous"],
+    hint: "ㅇㅅ ㅍㄹㅅㅅ",
+    explain: "연속프로세스(Continuous)입니다."
+  },
+  {
+    id: "u10_e3", lesson: "w10", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 10주차 [11번]",
+    prompt: "프로세스 분석의 3대 핵심 목적은 ① 병목 현상 제거, ② (      ) 관리, ③ 고객 경험(CX) 향상이다. 빈칸의 3글자는?",
+    answer: ["실패점", "실패점 관리"],
+    hint: "ㅅㅍㅈ",
+    explain: "실패점 관리입니다."
+  },
+  {
+    id: "u10_m1", lesson: "w10", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 10주차 [9번]",
+    prompt: "서비스 프로세스 4가지 유형과 특징·사례를 알맞게 짝지으세요.",
+    pairs: [
+      { left: "잡샵 (Job shop)", right: "고객 주문·맞춤형·범용장비·숙련공 (의료, 법률)" },
+      { left: "뱃치프로세스 (Batch)", right: "일괄적 묶음 생산·표준화 일부 진행 (베이커리, 영화관)" },
+      { left: "반복프로세스 (Repetitive)", right: "정해진 생산라인 대량생산·자동화 높음 (자동차, 세차장)" },
+      { left: "연속프로세스 (Continuous)", right: "24시간 중단 없는 대량생산·단위당 원가 최저 (정유, 가스)" }
+    ],
+    explain: "4가지 프로세스 유형의 특징과 예시입니다."
+  },
+  {
+    id: "u10_m2", lesson: "w10", diff: "mid", imp: "top", type: "mc", source: "필기.hwp · 10주차 [10번]",
+    prompt: "모기지(Mortgage) 서비스 프로세스 흐름도 및 간트차트 해석으로 옳은 것은?",
+    options: [
+      "부동산 조회(90분)가 가장 오래 걸리는 병목현상이며, 1명당 총 걸리는 시간은 105분(90+15)이다.",
+      "신용리포트(90분)가 가장 길고, 부동산 조회는 30분이 걸린다.",
+      "1명당 총 걸리는 시간은 90 + 45 + 30 + 15 = 180분이다.",
+      "최종승인(45분)에서 예/아니오로 나뉜다."
+    ],
+    answer: 0,
+    explain: "부동산 조회(90분)가 병목이며, 총 걸리는 시간은 1명당 105분(90+15)입니다."
+  },
+  {
+    id: "u10_m3", lesson: "w10", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 10주차 [11번]",
+    prompt: "프로세스 분석의 핵심 목적 3가지와 구체적 내용을 짝지으세요.",
+    pairs: [
+      { left: "병목 현상 제거", right: "서비스 흐름 중 정체·대기 시간이 길어지는 구간 해결" },
+      { left: "실패점 관리", right: "고객 불만·실패 빈발 지점 파악 및 실수 방지 시스템 구축" },
+      { left: "고객 경험(CX) 향상", right: "불필요한 절차를 삭제하고 긍정적 터치포인트 강화" }
+    ],
+    explain: "프로세스 분석 3대 목적입니다."
+  },
+  {
+    id: "u10_m4", lesson: "w10", diff: "mid", imp: "high", type: "match", source: "필기.hwp · 10주차 [12번]",
+    prompt: "운전면허 갱신 리엔지니어링 배치의 단계별 처리 능력을 알맞게 짝지으세요.",
+    pairs: [
+      { left: "1(지원서확인) + 4(시력검사) [2명]", right: "시간당 130명 처리 · 사이클타임 27.5초" },
+      { left: "3(위반과 규제 사실 체크) [2명]", right: "시간당 120명 처리 · 사이클타임 30초" },
+      { left: "2(수납) & 6(임시면허발급·경찰관)", right: "각각 시간당 120명 처리 (6번은 마지막 고정)" },
+      { left: "5(사진 촬영 · 비싼 즉석카메라)", right: "시간당 180명 처리" }
+    ],
+    explain: "필기 [해석]에 정리된 각 단계별 처리 속도와 사이클타임입니다."
+  },
+  {
+    id: "u10_h1", lesson: "w10", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 10주차 [10번]",
+    prompt: "[서술형] 모기지(Mortgage) 서비스 프로세스 흐름도 및 간트차트에서 각 단계의 소요시간(분), 병목현상 활동, 1명당 총 소요시간(105분)이 도출되는 이유를 서술하시오.",
+    keywords: ["부동산 조회", "90분", "신용리포트", "45분", "소유권", "30분", "15분", "병목", "105분"],
+    minMatch: 5,
+    hint: "부동산 조회(90분)와 신용리포트(45분)+소유권 조사(30분)=75분이 병렬 진행 → 가장 긴 부동산 조회(90분)가 병목 → 90분 + 최종승인(15분) = 105분!",
+    rubric: {
+      core: "부동산 조회(90분), 신용리포트(45분), 소유권 조사(30분), 최종승인(15분) / 가장 오래 걸리는 부동산 조회(90분)가 병목현상 / 병렬 진행이므로 1명당 총 소요시간은 90 + 15 = 105분",
+      model: "모기지 서비스에서는 모기지 신청 후 부동산 조회(90분)와 신용리포트(45분)→소유권 조사(30분, 합계 75분)가 병렬로 진행된 뒤 최종승인(15분)을 거칩니다. 실행 시간이 가장 긴 부동산 조회(90분)가 전체 라인의 능력을 제한하는 병목현상이며, 병렬 구조이므로 1명당 총 걸리는 시간은 90분 + 15분 = 105분입니다."
+    }
+  },
+  {
+    id: "u10_h2", lesson: "w10", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 10주차 [12번]",
+    prompt: "[서술형] 운전면허 갱신 프로세스의 제약 조건(1번·5번·6번)과 직원이 1명 추가되었을 때 시간당 120명을 처리하는 리엔지니어링 배치 방법을 서술하시오.",
+    keywords: ["1", "4", "3", "2명", "2", "5", "6", "120", "경찰관"],
+    minMatch: 5,
+    hint: "제약(1번 첫 순서, 5번 즉석카메라, 6번 마지막·경찰관) + 개선(1·4번 2명 CT 27.5초, 3번 2명 CT 30초 배치 후 2 → 5 → 6 순서 진행)",
+    rubric: {
+      core: "제약: 1번은 반드시 첫 번째, 5번은 비싼 즉석카메라 필요, 6번은 반드시 마지막 순서이며 경찰관 처리 / 개선: 1·4번 통합(2명, 시간당 130명, CT 27.5초)과 3번(2명, 시간당 120명, CT 30초)을 각각 2명씩 배치하고, 2 → 5 → 6 순서로 진행하여 시간당 120명 달성",
+      model: "운전면허 갱신 프로세스는 활동 1(지원서 확인)이 첫 순서, 활동 6(임시면허 발급)이 마지막 순서이자 경찰관 전담이며, 활동 5에는 비싼 즉석카메라가 필요합니다. 직원이 1명 추가되면 1·4번(시간당 130명, CT 27.5초)과 3번(시간당 120명, CT 30초)을 수행하는 직원을 각 2명씩 배치하고, 이후 2(수납) → 5(사진 촬영) → 6(임시면허 발급) 순서로 진행해 시간당 120명을 처리할 수 있습니다."
+    }
+  },
+
+  // ================= [11주차 · 주제 13~17: PDCA · 8대 도구 · 벤치마킹 · 6시그마 · VSM] (18문항) =================
+  {
+    id: "u11_e1", lesson: "w11", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 11주차 [13번]",
+    prompt: "PDCA가 현장에서 원활히 기능하기 위해 목표는 반드시 무엇으로 수치화해야 하는가? (영문 3글자)",
+    answer: ["KPI", "kpi"],
+    hint: "K__",
+    explain: "목표는 반드시 수치화(KPI)해야 합니다."
+  },
+  {
+    id: "u11_e2", lesson: "w11", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 11주차 [14번]",
+    prompt: "품질 개선 도구 8가지 중 '20:80 법칙에 따라 발생 빈도순으로 나열해 개선 우선순위를 결정하는 차트'는? (5글자)",
+    answer: ["파레토차트", "파레토 차트"],
+    hint: "ㅍㄹㅌ ㅊㅌ",
+    explain: "파레토 차트입니다."
+  },
+  {
+    id: "u11_e3", lesson: "w11", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 11주차 [14번]",
+    prompt: "품질 개선 도구 8가지 중 '4M으로 원인을 구조화하고 근본원인(5Why)을 추적하는 피쉬본 차트'의 정식 명칭은? (6글자)",
+    answer: ["인과관계도표", "인과관계 도표"],
+    hint: "ㅇㄱㄱㄱㄷㅍ",
+    explain: "인과관계도표입니다."
+  },
+  {
+    id: "u11_e4", lesson: "w11", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 11주차 [14번]",
+    prompt: "품질 개선 도구 8가지 중 '두 변수(X축과 Y축) 사이의 관계를 점으로 찍어 상관관계를 검증하는 도표'는? (3글자)",
+    answer: ["산포도"],
+    hint: "ㅅㅍㄷ",
+    explain: "산포도입니다."
+  },
+  {
+    id: "u11_e5", lesson: "w11", diff: "easy", imp: "top", type: "mc", source: "필기.hwp · 11주차 [15번]",
+    prompt: "벤치마킹의 유형 중 '무엇을?' 기준 3가지에 해당하는 것은?",
+    options: [
+      "프로세스 벤치마킹 · 성과 벤치마킹 · 전략적 벤치마킹",
+      "내부 벤치마킹 · 경쟁 벤치마킹 · 기능 벤치마킹",
+      "원가주도 전략 · 차별화 전략 · 집중화 전략",
+      "품질계획 · 품질관리 · 품질개선"
+    ],
+    answer: 0,
+    explain: "'무엇을?' 기준 3가지는 프로세스, 성과, 전략적 벤치마킹입니다."
+  },
+  {
+    id: "u11_m1", lesson: "w11", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 11주차 [13번]",
+    prompt: "PDCA가 현장에서 원활하게 기능하지 않는 이유를 단계(Plan·Do·Check·Act)별로 짝지으세요.",
+    pairs: [
+      { left: "Plan (계획) 실패 원인", right: "목표 애매모호 · 무턱대고 실행 · 구성원 미공유" },
+      { left: "Do (실행) 실패 원인", right: "'그림의 떡'으로 미실행 · 중도 포기 · 중간점검 누락" },
+      { left: "Check (점검) 실패 원인", right: "점검·평가 누락 · 원인 규명 대신 책임 추궁만 함" },
+      { left: "Act (조치) 실패 원인", right: "실패·반성점 미활용 · 열심히 강요 · 수박겉핥기 개선" }
+    ],
+    explain: "PDCA 단계별 실패 요인입니다."
+  },
+  {
+    id: "u11_m2", lesson: "w11", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 11주차 [14번]",
+    prompt: "품질 개선 도구 8가지 중 전반부 4가지(점검표·런차트·히스토그램·파레토차트)를 짝지으세요.",
+    pairs: [
+      { left: "점검표", right: "불량 유형·발생 빈도 기록 및 수집 (후속 도구 기초 자료)" },
+      { left: "런차트", right: "시간에 따른 추세, 변화 시점(특이점), 순환주기 추적" },
+      { left: "히스토그램", right: "막대도표로 빈도수 분포, 중심 위치와 변동폭(산포) 파악" },
+      { left: "파레토 차트", right: "20:80 법칙에 따라 빈도순 나열로 개선 우선순위 결정" }
+    ],
+    explain: "전반부 4가지 도구의 기능입니다."
+  },
+  {
+    id: "u11_m3", lesson: "w11", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 11주차 [14번]",
+    prompt: "품질 개선 도구 8가지 중 후반부 4가지(흐름도·인과관계도표·산포도·관리도)를 짝지으세요.",
+    pairs: [
+      { left: "흐름도", right: "프로세스 가시화, 병목·낭비(재작업) 발견, 표준 절차 수립" },
+      { left: "인과관계도표 (피쉬본)", right: "4M 등으로 원인 체계적 구조화, 근본원인(5Why) 추적" },
+      { left: "산포도", right: "두 변수(X축과 Y축) 사이의 상관관계 검증 및 이상치 발견" },
+      { left: "관리도", right: "관리 한계선 기준 우연 원인과 이상 원인 구분·사전 예방" }
+    ],
+    explain: "후반부 4가지 도구의 기능입니다."
+  },
+  {
+    id: "u11_m4", lesson: "w11", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 11주차 [16번]",
+    prompt: "6시그마와 기존 품질 관리 기법(QC/QI)의 차이점을 짝지으세요.",
+    pairs: [
+      { left: "6시그마 — 시대적 성격", right: "정보화 사회에 적합한 21세기형 관리 기법" },
+      { left: "6시그마 — 핵심 방식", right: "불량 원인을 근본 제거 & 회사 전체 시스템 구조 개선" },
+      { left: "기존 품질관리 — 시대적 성격", right: "대량생산 시대에 부합하는 공장 중심의 운동" },
+      { left: "기존 품질관리 — 핵심 한계", right: "최종 생산품의 불량을 줄이는 데 초점 · 품질 실패 비용 큼" }
+    ],
+    explain: "6시그마 vs 기존 품질 관리 기법의 비교입니다."
+  },
+  {
+    id: "u11_m5", lesson: "w11", diff: "mid", imp: "top", type: "mc", source: "필기.hwp · 11주차 [17번]",
+    prompt: "지방 은행 대출 가치흐름도(VSM) 그림 해석으로 옳은 것은?",
+    options: [
+      "부가가치 시간 95분, 비부가가치 시간 45분, 처리시간 140분이며, 전체 효율성은 68%(95÷140)이다.",
+      "부가가치 시간은 45분이고 비부가가치 시간은 95분이다.",
+      "비부가가치 시간은 가치가 있는 핵심 업무 시간을 뜻한다.",
+      "전체 효율성은 처리시간(140) ÷ 부가가치시간(95)으로 계산한다."
+    ],
+    answer: 0,
+    explain: "부가가치 95분, 비부가가치 45분, 처리시간 140분, 전체 효율성 = 95 ÷ 140 = 68%입니다."
+  },
+  {
+    id: "u11_h1", lesson: "w11", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 11주차 [13번]",
+    prompt: "[서술형] PDCA 사이클의 4단계 개념과 현장에서 PDCA가 원활하게 기능하지 않는 이유(단계별 1가지 이상) 및 해결방안(KPI)을 서술하시오.",
+    keywords: ["계획", "실행", "점검", "조치", "애매", "그림의 떡", "책임 추궁", "반성", "KPI"],
+    minMatch: 5,
+    hint: "Plan·Do·Check·Act 개념 + 실패 이유(목표 애매, 그림의 떡·중간점검 누락, 책임 추궁만 함, 반성점 미활용) + 해결(목표 KPI 수치화, 반복)",
+    rubric: {
+      core: "4단계(Plan 계획, Do 실행, Check 점검, Act 조치) + 실패 이유(P: 목표 애매·미공유, D: 그림의 떡·중간점검 누락, C: 평가 누락·책임 추궁만 함, A: 반성점 미활용·수박겉핥기) + 해결(목표 KPI 수치화 및 반복)",
+      model: "PDCA는 계획(Plan)-실행(Do)-점검(Check)-조치(Act)를 반복하는 품질개선 순환입니다. 현장에서 작동하지 않는 이유는 P(목표 애매모호·미공유), D('그림의 떡'으로 미실행·중간점검 누락), C(평가 누락·원인 규명 대신 책임 추궁만 함), A(실패·반성점 미활용·수박겉핥기식 처방) 때문이며, 이를 해결하려면 목표를 반드시 KPI로 수치화하고 반복적으로 돌려야 합니다."
+    }
+  },
+  {
+    id: "u11_h2", lesson: "w11", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 11주차 [15번]",
+    prompt: "[서술형] 벤치마킹의 유형을 '무엇을?' 기준 3가지와 '어떻게?' 기준 4가지로 나누어 명칭과 특징을 서술하시오.",
+    keywords: ["프로세스", "성과", "전략적", "내부", "경쟁", "기능", "포괄적"],
+    minMatch: 5,
+    hint: "무엇을(3): 프로세스(절차·단기성과), 성과(역설계·제품비교), 전략적(비즈니스 모델·숲 전체) / 어떻게(4): 내부, 경쟁, 기능, 포괄적",
+    rubric: {
+      core: "'무엇을?' 3가지: ① 프로세스 벤치마킹(절차·과정, 단기간 재정 성과) ② 성과 벤치마킹(제품·서비스 비교, 역설계) ③ 전략적 벤치마킹(장기 경쟁우위 비즈니스 모델 혁신, 숲 전체를 봄) / '어떻게?' 4가지: ① 내부 ② 경쟁 ③ 기능 ④ 포괄적 벤치마킹",
+      model: "'무엇을?' 기준 3가지는 업무 절차와 과정을 배우는 ① 프로세스 벤치마킹, 제품·서비스 성능을 비교하고 역설계를 활용하는 ② 성과 벤치마킹, 장기적 비즈니스 모델 혁신을 추구하는 ③ 전략적 벤치마킹(숲 전체를 바라봄)입니다. '어떻게?' 기준 4가지는 ① 내부 벤치마킹 ② 경쟁 벤치마킹 ③ 기능 벤치마킹 ④ 포괄적 벤치마킹으로 구분됩니다."
+    }
+  },
+  {
+    id: "u11_h3", lesson: "w11", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 11주차 [16~17번]",
+    prompt: "[서술형] 6시그마와 기존 품질 관리 기법의 차이점을 쓰고, 지방 은행 대출 가치흐름도(VSM)의 부가가치·비부가가치 시간과 전체 효율성(68%) 계산식을 서술하시오.",
+    keywords: ["정보화", "대량생산", "근본", "시스템", "95", "45", "140", "68"],
+    minMatch: 5,
+    hint: "6시그마(정보화 사회 21세기형, 불량 원인 근본 제거·시스템 구조 개선) vs 기존(대량생산 공장 중심, 최종품 불량 감소, 실패 비용 큼) + VSM(95분 / 45분 / 총 140분, 95÷140=68%)",
+    rubric: {
+      core: "6시그마(정보화 사회 21세기형, 원인 근본 제거, 시스템 구조 개선) vs 기존 품질관리(대량생산 공장 중심, 최종 생산품 불량 감소, 실패 비용 큼) / VSM: 부가가치 95분, 비부가가치 45분, 처리시간 140분, 전체 효율성 = 95 ÷ 140 = 68%",
+      model: "6시그마는 정보화 사회에 적합한 21세기형 관리기법으로 불량 원인을 근본적으로 제거하고 회사 전체 시스템 구조 자체를 개선하는 반면, 기존 품질관리는 대량생산 시대 공장 중심 운동으로 최종 생산품의 불량을 줄이는 데 초점을 두어 실패 비용이 큽니다. 한편 지방 은행 대출 VSM에서는 부가가치 시간 95분, 비부가가치 시간 45분으로 총 처리시간은 140분이며, 전체 효율성은 95 ÷ 140 = 68%로 계산됩니다."
+    }
+  },
+
+  // ================= [14주차 · 주제 18~19: SCM & 채찍효과] (10문항) =================
+  {
+    id: "u14_e1", lesson: "w14", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 14주차 [18번]",
+    prompt: "공급사슬 관리(SCM)가 공급과 수요의 통합을 위해 파악하는 3가지 흐름은 [ (    ), 자금, 물류 ]이다. 빈칸의 2글자는?",
+    answer: ["정보", "Information"],
+    hint: "ㅈㅂ",
+    explain: "정보, 자금, 물류의 흐름입니다."
+  },
+  {
+    id: "u14_e2", lesson: "w14", diff: "easy", imp: "top", type: "mc", source: "필기.hwp · 14주차 [18번]",
+    prompt: "서비스 공급사슬 관리(SCM)의 근본 목적으로 옳은 것은?",
+    options: [
+      "비효율적 요소를 제거해 공통 비용을 절감하고, 가장 짧은 시간 안에 효과적으로 제공해 고객만족(가치)과 기업 이윤을 극대화하는 것",
+      "정보를 차단해 각 단계가 독자적으로 재고를 최대한 많이 쌓아두는 것",
+      "공급사슬 참여 주체 간 경쟁을 유도해 서로 비난하도록 만드는 것",
+      "납기 시간을 최대한 늘려 비용을 증가시키는 것"
+    ],
+    answer: 0,
+    explain: "SCM은 공통 비용을 절감하고 고객만족(가치)과 기업 이윤을 동시에 극대화하는 것이 목적입니다."
+  },
+  {
+    id: "u14_e3", lesson: "w14", diff: "easy", imp: "top", type: "short", source: "필기.hwp · 14주차 [19번]",
+    prompt: "채찍효과(Bullwhip Effect)의 두 가지 핵심 양상 중 '주문량의 변화가 공급망을 따라가면서 증대되는 것'을 뜻하는 4글자 용어는?",
+    answer: ["변화확산", "변화 확산"],
+    hint: "ㅂㅎㅎㅎ (수요왜곡 & ____)",
+    explain: "수요왜곡과 변화확산입니다."
+  },
+  {
+    id: "u14_m1", lesson: "w14", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 14주차 [18번]",
+    prompt: "SCM의 4대 기대효과와 세부 내용을 알맞게 짝지으세요.",
+    pairs: [
+      { left: "재고감소", right: "재고 회전율 증가 · 적정 재고 유지비용 감소 · 불용자재 감소" },
+      { left: "매출증가", right: "부품 모듈화·공용화율 향상 · 인터넷 구매비율 증가" },
+      { left: "운영비용감소", right: "제조원가율 감소 · 불량 감소 · 원자재 구매원가 절감" },
+      { left: "품질·서비스 비용 감소", right: "실패비용 감소 · 고객만족도 향상 · 신제품 개발 리드타임 단축" }
+    ],
+    explain: "SCM의 4대 기대효과 항목입니다."
+  },
+  {
+    id: "u14_m2", lesson: "w14", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 14주차 [19번]",
+    prompt: "채찍효과의 발생 원인 6가지 중 전반부 3가지와 내용을 짝지으세요.",
+    pairs: [
+      { left: "수요왜곡 & 변화확산", right: "채찍효과의 두 가지 핵심 현상" },
+      { left: "전통적인 수요예측", right: "실제 수요 무시, 자사 주문량에만 근거한 독립·중복 예측" },
+      { left: "긴 리드타임", right: "리드타임이 길거나 변동 시 안전재고·재주문점·주문량 변동 초래" },
+      { left: "일괄-대량주문", right: "특정 일정에 맞춰 대량 발주해 재고 부족 또는 과잉 발생" }
+    ],
+    explain: "채찍효과 개념 및 원인 1~3번입니다."
+  },
+  {
+    id: "u14_m3", lesson: "w14", diff: "mid", imp: "top", type: "match", source: "필기.hwp · 14주차 [19번]",
+    prompt: "채찍효과의 발생 원인 중 후반부 3가지(가격변동·과잉 주문·기업조직)를 짝지으세요.",
+    pairs: [
+      { left: "가격변동", right: "할인 시즌에 대량 구매해 쌓아두고 몇 달간 주문을 안 함" },
+      { left: "품절방지를 위한 과잉 주문", right: "제조업체 물량 할당에 대비해 실수요보다 더 많이 주문" },
+      { left: "전통적 기업조직과 행태", right: "다른 구성원에게 미칠 영향 미고려 · 지엽적 대응 · 비난" },
+      { left: "신뢰결여", right: "자기 이익만 추구(기회주의), 중복 투자, 유용한 정보 미공유" }
+    ],
+    explain: "채찍효과 원인 4~6번의 세부 내용입니다."
+  },
+  {
+    id: "u14_h1", lesson: "w14", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 14주차 [18번]",
+    prompt: "[서술형] 서비스 공급사슬 관리(SCM)의 특징(3대 흐름)과 실시 이유(4대 기대효과·이점)를 서술하시오.",
+    keywords: ["통합", "정보", "자금", "물류", "재고", "매출", "운영비용", "리드타임"],
+    minMatch: 5,
+    hint: "특징(공급과 수요 통합, 정보·자금·물류 흐름 파악) + 4대 기대효과(재고감소, 매출증가, 운영비용감소, 품질·서비스 관련비용 감소)",
+    rubric: {
+      core: "특징: 공급과 수요 통합을 위한 전략적 조정, 정보·자금·물류 흐름 파악 / 기대효과: ① 재고감소(회전율 증가) ② 매출증가(모듈화·공용화) ③ 운영비용감소(제조원가·불량 감소) ④ 품질·서비스 관련비용 감소(실패비용 감소, 고객만족 향상, 리드타임 단축)",
+      model: "서비스 공급사슬 관리(SCM)는 공급과 수요의 통합을 목적으로 공급사슬을 전략적으로 조정하며 정보·자금·물류의 흐름을 파악합니다. 적시 정보 공유와 공동 계획을 통해 ① 재고감소(회전율 증가) ② 매출증가 ③ 운영비용감소(원가·불량 절감) ④ 품질·서비스 관련비용 감소(실패비용 감소, 고객만족 향상, 리드타임 단축)의 이점을 얻을 수 있습니다."
+    }
+  },
+  {
+    id: "u14_h2", lesson: "w14", diff: "hard", imp: "top", type: "desc", source: "필기.hwp · 14주차 [19번]",
+    prompt: "[서술형] 채찍효과(Bullwhip Effect)의 개념(수요왜곡·변화확산)과 발생 원인 6가지를 모두 서술하시오.",
+    keywords: ["수요왜곡", "변화확산", "수요예측", "리드타임", "일괄", "가격변동", "과잉", "기업조직"],
+    minMatch: 5,
+    hint: "개념(수요왜곡, 변화확산) + 6대 원인(전통적 수요예측, 긴 리드타임, 일괄-대량주문, 가격변동, 품절방지 과잉 주문, 전통적 기업조직과 행태)",
+    rubric: {
+      core: "개념: 수요 정보가 참여주체를 거칠 때마다 왜곡(수요왜곡)되어 주문 변동이 공급망을 따라 증대(변화확산)되는 현상 / 6대 원인: ① 전통적인 수요예측 ② 긴 리드타임 ③ 일괄-대량주문 ④ 가격변동 ⑤ 품절방지를 위한 과잉 주문 ⑥ 전통적인 기업조직과 행태(신뢰결여)",
+      model: "채찍효과란 제품에 대한 수요 정보가 공급사슬상의 참여주체를 하나씩 거쳐 전달될 때마다 계속 왜곡(수요왜곡)되어 주문량의 변화가 공급망을 따라가면서 증대(변화확산)되는 현상입니다. 발생 원인 6가지는 ① 실제 수요가 아닌 주문량에 의존하는 전통적인 수요예측 ② 긴 리드타임과 변동성 ③ 일괄-대량주문 ④ 할인 등 가격변동 ⑤ 품절방지를 위한 과잉 주문 ⑥ 신뢰결여와 정보 미공유 등 전통적인 기업조직과 행태의 문제입니다."
+    }
+  }
+];
+
+// ==========================================
+// 3. 6개 주차별 던전 메타 정보
+// ==========================================
+const DUNGEONS = [
+  { id: "w5", week: "5주차 · [1번]", title: "전략적 서비스 비전 4요소 & 삼시세끼", desc: "목표 세분시장 · 서비스 컨셉 · 운영 전략 · 전달 시스템 + 삼시세끼 사례" },
+  { id: "w7", week: "7주차 · [2~6번]", title: "본원적 전략 · 5 Forces · SWOT · IT", desc: "3대 본원적 전략, 5 Forces & 진입장벽, 공격/방어, SWOT, IT 긍정 vs 부정" },
+  { id: "w8", week: "8주차 · [7~8번]", title: "서비스 품질 갭 모형 & 회복의 역설", desc: "GAP 1~5 이유 및 해결방안, 서비스 회복의 역설(점선 vs 실선, 5명 구전)" },
+  { id: "w10", week: "10주차 · [9~12번]", title: "프로세스 4유형 · 모기지 · 운전면허 배치", desc: "잡샵~연속, 모기지 105분(병목 90분), 분석 3대 목적, 운전면허 리엔지니어링" },
+  { id: "w11", week: "11주차 · [13~17번]", title: "PDCA · 도구 8종 · 벤치마킹 · 6σ · VSM", desc: "PDCA 실패 이유, 품질도구 8종, 벤치마킹, 6시그마 vs QC, 대출 VSM(68%)" },
+  { id: "w14", week: "14주차 · [18~19번]", title: "SCM 특징·기대효과 & 채찍효과 원인", desc: "SCM(정보·자금·물류) 4대 기대효과, 채찍효과(수요왜곡·변화확산) 6대 원인" }
+];
+
+// ==========================================
+// 4. 브라우저 localStorage 저장 및 상태 관리
+// ==========================================
+const STORAGE_KEY = "service_mgmt_hwp_dedup_diff_v1";
+let state = {
+  xp: 0,
+  hearts: 5,
+  cleared: {},
+  wrongIds: [],
+  globalMemo: "",
+  questionMemos: {}
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch (e) {}
+  updateTopbar();
+  updateFilterCounts();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  updateTopbar();
+}
+
+function updateTopbar() {
+  const level = Math.floor(state.xp / 100) + 1;
+  document.getElementById("ui-level").textContent = level;
+  document.getElementById("ui-xp").textContent = state.xp;
+  document.getElementById("ui-hearts").textContent = state.hearts;
+  document.getElementById("ui-wrong-count").textContent = state.wrongIds.length;
+}
+
+// ==========================================
+// 5. 난이도(상/중/하) & 중요도 듀얼 필터
+// ==========================================
+let currentDiffFilter = "all";
+let currentImpFilter = "all";
+
+function setDiffFilter(diff, el) {
+  currentDiffFilter = diff;
+  document.querySelectorAll("[data-diff]").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  updateFilterCounts();
+  renderDungeons();
+}
+
+function setImpFilter(imp, el) {
+  currentImpFilter = imp;
+  document.querySelectorAll("[data-imp]").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  updateFilterCounts();
+  renderDungeons();
+}
+
+function getFilteredQuestions(lessonId) {
+  return QUESTION_BANK.filter(q => {
+    const matchLesson = lessonId === "all" ? true : q.lesson === lessonId;
+    const matchDiff = currentDiffFilter === "all" ? true : q.diff === currentDiffFilter;
+    const matchImp = currentImpFilter === "all" ? true : q.imp === currentImpFilter;
+    return matchLesson && matchDiff && matchImp;
+  });
+}
+
+function updateFilterCounts() {
+  const byImpOnly = QUESTION_BANK.filter(q => currentImpFilter === "all" ? true : q.imp === currentImpFilter);
+  document.getElementById("cnt-diff-all").textContent = byImpOnly.length;
+  document.getElementById("cnt-diff-easy").textContent = byImpOnly.filter(q => q.diff === "easy").length;
+  document.getElementById("cnt-diff-mid").textContent = byImpOnly.filter(q => q.diff === "mid").length;
+  document.getElementById("cnt-diff-hard").textContent = byImpOnly.filter(q => q.diff === "hard").length;
+
+  const currentTotal = getFilteredQuestions("all").length;
+  const mockAllEl = document.getElementById("cnt-mock-all");
+  if (mockAllEl) mockAllEl.textContent = currentTotal;
+}
+
+function chargeHearts() {
+  state.hearts = 5;
+  saveState();
+  alert("❤️ 하트가 5/5로 완충되었습니다! 계속 이어서 풀어보세요.");
+}
+
+function renderDungeons() {
+  const grid = document.getElementById("dungeon-list");
+  grid.innerHTML = "";
+  DUNGEONS.forEach(d => {
+    const filtered = getFilteredQuestions(d.id);
+    const easyCnt = QUESTION_BANK.filter(q => q.lesson === d.id && q.diff === "easy").length;
+    const midCnt = QUESTION_BANK.filter(q => q.lesson === d.id && q.diff === "mid").length;
+    const hardCnt = QUESTION_BANK.filter(q => q.lesson === d.id && q.diff === "hard").length;
+    const clearCount = state.cleared[d.id] || 0;
+    const card = document.createElement("div");
+    card.className = "dungeon-card";
+    card.innerHTML = `
+      <div>
+        <div class="dungeon-week">${d.week}</div>
+        <div class="dungeon-title">${d.title}</div>
+        <div class="dungeon-desc">${d.desc}</div>
+      </div>
+      <div>
+        <div style="display:flex; gap:5px; margin-bottom:8px; flex-wrap:wrap;">
+          <span class="badge-diff diff-easy">하 ${easyCnt}</span>
+          <span class="badge-diff diff-mid">중 ${midCnt}</span>
+          <span class="badge-diff diff-hard">상 ${hardCnt}</span>
+        </div>
+        <div class="dungeon-meta">
+          <span>현재 필터 출제: ${filtered.length}문항</span>
+          <span>${clearCount > 0 ? `✅ ${clearCount}회 클리어` : "🆕 미도전"}</span>
+        </div>
+        <button class="btn-primary" onclick="openLessonCards('${d.id}')">던전 입장 (개념카드 5장)</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function showView(viewId) {
+  ["view-home", "view-cards", "view-quiz", "view-notebook"].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById(viewId).classList.remove("hidden");
+}
+
+function goHome() {
+  updateFilterCounts();
+  renderDungeons();
+  showView("view-home");
+}
+
+// ==========================================
+// 6. 개념 카드 5장 흐름
+// ==========================================
+let activeLessonId = "w5";
+let activeCards = [];
+let cardIdx = 0;
+
+function openLessonCards(lessonId) {
+  activeLessonId = lessonId;
+  activeCards = LESSON_CARDS[lessonId] || LESSON_CARDS.w5;
+  cardIdx = 0;
+  renderCard();
+  showView("view-cards");
+}
+
+function renderCard() {
+  const c = activeCards[cardIdx];
+  document.getElementById("card-source").textContent = `📄 출처: ${c.source}`;
+  document.getElementById("card-counter").textContent = `${cardIdx + 1} / ${activeCards.length}`;
+  const impMap = {
+    top: `<span class="imp-tag imp-top">🟨 굵은 제목 · 핵심 출제</span>`,
+    high: `<span class="imp-tag imp-high">🟦 그림 · 사례 해석</span>`,
+    norm: `<span class="imp-tag imp-norm">⬜ 일반 본문</span>`
+  };
+  document.getElementById("card-imp-wrap").innerHTML = impMap[c.imp] || "";
+  document.getElementById("card-title").textContent = c.title;
+  document.getElementById("card-body").innerHTML = c.body;
+  document.getElementById("card-tip").textContent = `💡 ${c.tip}`;
+
+  document.getElementById("btn-card-prev").classList.toggle("hidden", cardIdx === 0);
+  document.getElementById("btn-card-skip").classList.toggle("hidden", cardIdx !== 0);
+  document.getElementById("btn-card-next").classList.toggle("hidden", cardIdx === activeCards.length - 1);
+  document.getElementById("btn-card-start").classList.toggle("hidden", cardIdx !== activeCards.length - 1);
+}
+
+function prevCard() { if (cardIdx > 0) { cardIdx--; renderCard(); } }
+function nextCard() { if (cardIdx < activeCards.length - 1) { cardIdx++; renderCard(); } }
+
+// ==========================================
+// 7. 퀴즈 엔진 (중복 없이 고유 문항만 출제!)
+// ==========================================
+let quizQueue = [];
+let totalInitialCount = 0;
+let solvedCount = 0;
+let selectedMcIndex = null;
+let waitingNext = false;
+
+let matchSelectedLeft = null;
+let matchSelectedRight = null;
+let matchSolvedPairs = 0;
+let matchMistakes = 0;
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildUniqueQuizPool(lessonId) {
+  let pool = getFilteredQuestions(lessonId);
+  if (pool.length === 0) {
+    alert("선택하신 난이도/중요도 조건에 해당하는 문제가 없어 해당 주차 전체 문제로 자동 전환합니다.");
+    pool = lessonId === "all" ? [...QUESTION_BANK] : QUESTION_BANK.filter(q => q.lesson === lessonId);
+  }
+  // 중복 ZERO 보장: 동일 문제를 복제해서 채우지 않고, 해당 풀의 고유 문항들을 무작위로 1회씩만 출제!
+  return shuffle(pool);
+}
+
+function startQuizFromCards() {
+  quizQueue = buildUniqueQuizPool(activeLessonId);
+  totalInitialCount = quizQueue.length;
+  solvedCount = 0;
+  showView("view-quiz");
+  renderQuestion();
+}
+
+function startMockExam(count) {
+  activeLessonId = "all";
+  const pool = buildUniqueQuizPool("all");
+  quizQueue = count >= pool.length ? pool : pool.slice(0, count);
+  totalInitialCount = quizQueue.length;
+  solvedCount = 0;
+  showView("view-quiz");
+  renderQuestion();
+}
+
+function startWrongReviewDungeon() {
+  if (state.wrongIds.length === 0) {
+    alert("오답노트에 저장된 틀린 문제가 없습니다! 완벽합니다 🎉");
+    return;
+  }
+  activeLessonId = "wrong";
+  const pool = QUESTION_BANK.filter(q => state.wrongIds.includes(q.id));
+  quizQueue = shuffle(pool);
+  totalInitialCount = quizQueue.length;
+  solvedCount = 0;
+  showView("view-quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (quizQueue.length === 0) {
+    if (activeLessonId !== "all" && activeLessonId !== "wrong") {
+      state.cleared[activeLessonId] = (state.cleared[activeLessonId] || 0) + 1;
+    }
+    state.xp += 30;
+    saveState();
+    alert(`🎉 던전 클리어! 보너스 +30 XP 획득!\n현재 레벨: Lv.${Math.floor(state.xp / 100) + 1} (${state.xp} XP)`);
+    goHome();
+    return;
+  }
+
+  waitingNext = false;
+  selectedMcIndex = null;
+  const q = quizQueue[0];
+
+  const pct = Math.min(100, Math.round((solvedCount / totalInitialCount) * 100));
+  document.getElementById("quiz-progress").style.width = pct + "%";
+  document.getElementById("quiz-counter").textContent = `완료 ${solvedCount} / ${totalInitialCount} (남은 큐: ${quizQueue.length})`;
+
+  const typeNames = {
+    mc: "1. 4지선다",
+    match: "2. 짝 맞추기",
+    desc: "3. 서술형 (의미·키워드 채점)",
+    short: "4. 단답형"
+  };
+  document.getElementById("q-type-label").textContent = typeNames[q.type];
+
+  const diffBadge = document.getElementById("q-diff-badge");
+  if (q.diff === "easy") {
+    diffBadge.className = "badge-diff diff-easy";
+    diffBadge.textContent = "🟢 난이도 하 · 기초";
+  } else if (q.diff === "mid") {
+    diffBadge.className = "badge-diff diff-mid";
+    diffBadge.textContent = "🟡 난이도 중 · 사례/그림";
+  } else {
+    diffBadge.className = "badge-diff diff-hard";
+    diffBadge.textContent = "🔴 난이도 상 · 종합/서술";
+  }
+
+  document.getElementById("q-source-label").textContent = `📄 ${q.source}`;
+  document.getElementById("q-prompt").textContent = q.prompt;
+
+  ["q-area-mc", "q-area-match", "q-area-desc", "q-area-short"].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById("feedback-box").className = "feedback-box";
+  document.getElementById("fb-rubric").classList.add("hidden");
+  document.getElementById("btn-submit").classList.remove("hidden");
+  document.getElementById("btn-submit").textContent = "정답 확인";
+
+  const qMemoBox = document.getElementById("quiz-q-memo-input");
+  const existingMemo = (state.questionMemos && state.questionMemos[q.id]) || "";
+  qMemoBox.value = existingMemo;
+  document.getElementById("quiz-q-memo-status").textContent = existingMemo ? "✅ 저장된 메모 불러옴" : "입력 즉시 브라우저에 자동 저장됩니다";
+
+  if (q.type === "mc") {
+    const area = document.getElementById("q-area-mc");
+    area.classList.remove("hidden");
+    area.innerHTML = "";
+    q.options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = `${idx + 1}. ${opt}`;
+      btn.onclick = () => {
+        if (waitingNext) return;
+        selectedMcIndex = idx;
+        document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+      };
+      area.appendChild(btn);
+    });
+  } else if (q.type === "match") {
+    document.getElementById("q-area-match").classList.remove("hidden");
+    document.getElementById("btn-submit").classList.add("hidden");
+    setupMatchingUI(q);
+  } else if (q.type === "desc") {
+    document.getElementById("q-area-desc").classList.remove("hidden");
+    const ta = document.getElementById("input-desc");
+    ta.value = "";
+    ta.disabled = false;
+    document.getElementById("desc-hint-box").classList.add("hidden");
+    setTimeout(() => ta.focus(), 50);
+  } else if (q.type === "short") {
+    document.getElementById("q-area-short").classList.remove("hidden");
+    const inp = document.getElementById("input-short");
+    inp.value = "";
+    inp.disabled = false;
+    document.getElementById("short-hint-box").classList.add("hidden");
+    setTimeout(() => inp.focus(), 50);
+  }
+}
+
+function setupMatchingUI(q) {
+  matchSelectedLeft = null;
+  matchSelectedRight = null;
+  matchSolvedPairs = 0;
+  matchMistakes = 0;
+
+  const leftCol = document.getElementById("match-left");
+  const rightCol = document.getElementById("match-right");
+  leftCol.innerHTML = "";
+  rightCol.innerHTML = "";
+
+  const leftItems = shuffle(q.pairs.map((p, idx) => ({ idx, text: p.left })));
+  const rightItems = shuffle(q.pairs.map((p, idx) => ({ idx, text: p.right })));
+
+  leftItems.forEach(item => {
+    const btn = document.createElement("button");
+    btn.className = "match-btn";
+    btn.textContent = item.text;
+    btn.dataset.idx = item.idx;
+    btn.onclick = () => {
+      if (btn.disabled || waitingNext) return;
+      leftCol.querySelectorAll(".match-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      matchSelectedLeft = btn;
+      checkMatchPair(q);
+    };
+    leftCol.appendChild(btn);
+  });
+
+  rightItems.forEach(item => {
+    const btn = document.createElement("button");
+    btn.className = "match-btn";
+    btn.textContent = item.text;
+    btn.dataset.idx = item.idx;
+    btn.onclick = () => {
+      if (btn.disabled || waitingNext) return;
+      rightCol.querySelectorAll(".match-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      matchSelectedRight = btn;
+      checkMatchPair(q);
+    };
+    rightCol.appendChild(btn);
+  });
+}
+
+function checkMatchPair(q) {
+  if (!matchSelectedLeft || !matchSelectedRight) return;
+  if (state.hearts <= 0) {
+    if (confirm("하트가 모두 소진되었습니다! 지금 바로 하트를 충전할까요?")) chargeHearts();
+    return;
+  }
+
+  const lBtn = matchSelectedLeft;
+  const rBtn = matchSelectedRight;
+  matchSelectedLeft = null;
+  matchSelectedRight = null;
+
+  if (lBtn.dataset.idx === rBtn.dataset.idx) {
+    lBtn.classList.remove("active");
+    rBtn.classList.remove("active");
+    lBtn.classList.add("matched");
+    rBtn.classList.add("matched");
+    lBtn.disabled = true;
+    rBtn.disabled = true;
+    matchSolvedPairs++;
+
+    if (matchSolvedPairs === q.pairs.length) {
+      finishQuestionResult(q, matchMistakes <= 1, "");
+    }
+  } else {
+    matchMistakes++;
+    lBtn.classList.add("shake");
+    rBtn.classList.add("shake");
+    setTimeout(() => {
+      lBtn.classList.remove("active", "shake");
+      rBtn.classList.remove("active", "shake");
+    }, 450);
+  }
+}
+
+function showShortHint() {
+  const q = quizQueue[0];
+  const hb = document.getElementById("short-hint-box");
+  hb.textContent = q.hint || `정답 글자 수: ${q.answer[0].length}자`;
+  hb.classList.remove("hidden");
+}
+
+function showDescHint() {
+  const q = quizQueue[0];
+  const hb = document.getElementById("desc-hint-box");
+  hb.textContent = q.hint || `핵심 키워드: ${q.keywords.join(", ")}`;
+  hb.classList.remove("hidden");
+}
+
+function normalizeText(s) {
+  return String(s).toLowerCase().replace(/[\s·\-_(),.]/g, "");
+}
+
+function handlePrimaryAction() {
+  if (waitingNext) {
+    renderQuestion();
+    return;
+  }
+
+  if (state.hearts <= 0) {
+    if (confirm("하트가 모두 소진되었습니다! 지금 바로 하트를 충전하고 계속할까요?")) {
+      chargeHearts();
+    }
+    return;
+  }
+
+  const q = quizQueue[0];
+  let isCorrect = false;
+  let rubricHtml = "";
+
+  if (q.type === "mc") {
+    if (selectedMcIndex === null) {
+      alert("보기를 먼저 선택해주세요!");
+      return;
+    }
+    isCorrect = selectedMcIndex === q.answer;
+    const btns = document.querySelectorAll(".opt-btn");
+    btns[q.answer].classList.add("correct");
+    if (!isCorrect) btns[selectedMcIndex].classList.add("wrong");
+  } else if (q.type === "short") {
+    const val = document.getElementById("input-short").value.trim();
+    if (!val) {
+      alert("단답형 정답을 입력해주세요!");
+      return;
+    }
+    document.getElementById("input-short").disabled = true;
+    const normVal = normalizeText(val);
+    isCorrect = q.answer.some(ans => normalizeText(ans) === normVal || (normVal.length >= 2 && normalizeText(ans).includes(normVal)));
+  } else if (q.type === "desc") {
+    const val = document.getElementById("input-desc").value.trim();
+    if (!val) {
+      alert("서술형 답안을 작성해주세요!");
+      return;
+    }
+    document.getElementById("input-desc").disabled = true;
+    const normVal = normalizeText(val);
+    const matched = q.keywords.filter(kw => normVal.includes(normalizeText(kw)));
+    const missed = q.keywords.filter(kw => !normVal.includes(normalizeText(kw)));
+    isCorrect = matched.length >= (q.minMatch || Math.max(2, Math.ceil(q.keywords.length * 0.5)));
+
+    rubricHtml = `
+      <div><strong>✅ 맞은 핵심 (${matched.length}/${q.keywords.length}):</strong> ${matched.length ? matched.join(", ") : "없음"}</div>
+      <div style="margin-top:4px;"><strong>⚠️ 빠진 핵심:</strong> ${missed.length ? missed.join(", ") : "모두 포함됨!"}</div>
+      <div style="margin-top:6px; padding-top:6px; border-top:1px dashed #cbd5e1;"><strong>📘 모범답안:</strong> ${q.rubric.model}</div>
+    `;
+  }
+
+  finishQuestionResult(q, isCorrect, rubricHtml);
+}
+
+function finishQuestionResult(q, isCorrect, rubricHtml) {
+  const fbBox = document.getElementById("feedback-box");
+  const fbTitle = document.getElementById("fb-title");
+  const fbDetail = document.getElementById("fb-detail");
+  const fbRubric = document.getElementById("fb-rubric");
+
+  if (isCorrect) {
+    fbBox.className = "feedback-box ok";
+    const xpGain = q.diff === "hard" ? 20 : (q.diff === "mid" ? 15 : 10);
+    fbTitle.textContent = `🎉 정답입니다! (+${xpGain} XP)`;
+    fbDetail.textContent = q.type === "short" ? `인정 정답: ${q.answer[0]} — ${q.explain}` : (q.explain || "핵심 개념을 정확히 이해하셨습니다!");
+    state.xp += xpGain;
+    solvedCount++;
+    state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+    quizQueue.shift();
+  } else {
+    fbBox.className = "feedback-box no";
+    fbTitle.textContent = "💡 아쉽지만 괜찮아요! 해설을 보고 뒤에서 한 번 더 풀어봐요 (하트 -1)";
+    let ansText = "";
+    if (q.type === "mc") ansText = q.options[q.answer];
+    else if (q.type === "short") ansText = q.answer[0];
+    else if (q.type === "match") ansText = q.pairs.map(p => `${p.left} ↔ ${p.right}`).join(" / ");
+    else ansText = q.rubric.core;
+
+    fbDetail.textContent = `정답 및 해설: ${ansText}${q.explain ? " (" + q.explain + ")" : ""}`;
+    state.hearts = Math.max(0, state.hearts - 1);
+    if (!state.wrongIds.includes(q.id)) {
+      state.wrongIds.push(q.id);
+    }
+    const missedQ = quizQueue.shift();
+    quizQueue.push(missedQ);
+  }
+
+  if (rubricHtml) {
+    fbRubric.innerHTML = rubricHtml;
+    fbRubric.classList.remove("hidden");
+  }
+
+  saveState();
+  waitingNext = true;
+  const submitBtn = document.getElementById("btn-submit");
+  submitBtn.classList.remove("hidden");
+  submitBtn.textContent = "다음 문제로 계속 →";
+}
+
+// ==========================================
+// 8. 학습 메모 열기/닫기 & 오답노트 & HTML 저장
+// ==========================================
+function toggleQuizMemo() {
+  const drawer = document.getElementById("quiz-memo-drawer");
+  const btn = document.getElementById("btn-toggle-memo");
+  drawer.classList.toggle("hidden");
+  if (!drawer.classList.contains("hidden")) {
+    btn.textContent = "📝 학습 메모 닫기";
+    document.getElementById("quiz-q-memo-input").focus();
+  } else {
+    btn.textContent = "📝 학습 메모 열기";
+  }
+}
+
+function saveCurrentQuestionMemo() {
+  if (!quizQueue || quizQueue.length === 0) return;
+  const q = quizQueue[0];
+  const val = document.getElementById("quiz-q-memo-input").value;
+  if (!state.questionMemos) state.questionMemos = {};
+  if (val.trim()) {
+    state.questionMemos[q.id] = val;
+  } else {
+    delete state.questionMemos[q.id];
+  }
+  saveState();
+  document.getElementById("quiz-q-memo-status").textContent = "✅ 자동 저장 완료 (" + new Date().toLocaleTimeString() + ")";
+}
+
+function openGlobalMemoModal() {
+  document.getElementById("global-memo-textarea").value = state.globalMemo || "";
+  document.getElementById("global-memo-modal").classList.remove("hidden");
+  setTimeout(() => document.getElementById("global-memo-textarea").focus(), 50);
+}
+
+function closeGlobalMemoModal() {
+  document.getElementById("global-memo-modal").classList.add("hidden");
+}
+
+function saveGlobalMemo() {
+  state.globalMemo = document.getElementById("global-memo-textarea").value;
+  saveState();
+  document.getElementById("global-memo-status").textContent = "✅ 자동 저장 완료 (" + new Date().toLocaleTimeString() + ")";
+}
+
+function copyGlobalMemo() {
+  const txt = document.getElementById("global-memo-textarea").value;
+  navigator.clipboard.writeText(txt).then(() => alert("📋 메모 내용이 클립보드에 복사되었습니다!"));
+}
+
+function toggleNotebook() {
+  const nbView = document.getElementById("view-notebook");
+  if (!nbView.classList.contains("hidden")) {
+    goHome();
+    return;
+  }
+  const list = document.getElementById("notebook-list");
+  list.innerHTML = "";
+
+  const globalCard = document.createElement("div");
+  globalCard.className = "note-item";
+  globalCard.style.background = "#fffbeb";
+  globalCard.style.borderColor = "#fcd34d";
+  globalCard.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <strong style="color:#92400e;">📒 전체 자유 암기 메모</strong>
+      <button class="btn-memo" onclick="openGlobalMemoModal()">✏️ 수정하기</button>
+    </div>
+    <div style="font-size:0.9rem; white-space:pre-line; color:#1e293b;">${state.globalMemo && state.globalMemo.trim() ? state.globalMemo : "<span style='color:#94a3b8;'>작성된 전체 메모가 없습니다. [수정하기]를 눌러 암기 팁을 적어보세요!</span>"}</div>
+  `;
+  list.appendChild(globalCard);
+
+  const memoIds = Object.keys(state.questionMemos || {});
+  const combinedIds = Array.from(new Set([...state.wrongIds, ...memoIds]));
+
+  if (combinedIds.length === 0) {
+    const emptyDiv = document.createElement("div");
+    emptyDiv.className = "note-item";
+    emptyDiv.style.textAlign = "center";
+    emptyDiv.style.color = "var(--muted)";
+    emptyDiv.style.padding = "26px";
+    emptyDiv.textContent = "현재 기록된 오답이나 문제별 메모가 없습니다! 🥳";
+    list.appendChild(emptyDiv);
+  } else {
+    combinedIds.forEach(id => {
+      const q = QUESTION_BANK.find(item => item.id === id);
+      if (!q) return;
+      const isWrong = state.wrongIds.includes(id);
+      const userMemo = (state.questionMemos && state.questionMemos[id]) || "";
+      let ansText = "";
+      if (q.type === "mc") ansText = q.options[q.answer];
+      else if (q.type === "short") ansText = q.answer[0];
+      else if (q.type === "match") ansText = q.pairs.map(p => `${p.left} ↔ ${p.right}`).join(" / ");
+      else ansText = q.rubric.model;
+
+      const diffLabel = q.diff === "easy" ? "🟢 하" : (q.diff === "mid" ? "🟡 중" : "🔴 상");
+
+      const div = document.createElement("div");
+      div.className = "note-item";
+      div.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:0.78rem; font-weight:800; color:var(--blue-dark);">📄 ${q.source} (${diffLabel})</span>
+          <div>
+            ${isWrong ? `<span style="background:#fee2e2; color:#991b1b; padding:2px 7px; border-radius:6px; font-size:0.74rem; font-weight:800;">❌ 오답</span>` : ""}
+            ${userMemo ? `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:6px; font-size:0.74rem; font-weight:800; margin-left:4px;">📝 학습메모</span>` : ""}
+          </div>
+        </div>
+        <div style="font-weight:800; margin-bottom:6px;">Q. ${q.prompt}</div>
+        <div style="font-size:0.9rem; color:#166534; font-weight:700;">✅ 정답: ${ansText}</div>
+        ${q.explain ? `<div style="font-size:0.84rem; color:var(--muted); margin-top:4px;">💡 ${q.explain}</div>` : ""}
+        ${userMemo ? `<div style="margin-top:8px; padding:8px 12px; background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; font-size:0.88rem; color:#78350f; white-space:pre-line;"><strong>📝 내 학습 메모:</strong> ${userMemo}</div>` : ""}
+      `;
+      list.appendChild(div);
+    });
+  }
+  showView("view-notebook");
+}
+
+function clearWrongNotes() {
+  if (confirm("오답노트 목록을 모두 비우시겠습니까? (작성하신 학습 메모는 유지됩니다)")) {
+    state.wrongIds = [];
+    saveState();
+    toggleNotebook();
+  }
+}
+
+function downloadSelfHTML() {
+  const docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "서비스생산관리_필기_중복ZERO_난이도상중하_듀오링고.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// 초기화
+loadState();
+renderDungeons();
+</script>
+</body>
+</html>
